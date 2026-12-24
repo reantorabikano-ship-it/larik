@@ -1,6 +1,8 @@
 # Uji di Android sungguhan: dijalankan di GitHub Actions dengan emulator.
 import json,subprocess,time,re,os,urllib.request,websocket
-def sh(c,t=120): return subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t).stdout.strip()
+def sh(c,t=60):
+    try: return subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t).stdout.strip()
+    except subprocess.TimeoutExpired: return ''
 os.makedirs('hasil',exist_ok=True);LOG=open('hasil/log.txt','w');gagal=0
 def say(*a): t=' '.join(str(x) for x in a);print(t,flush=True);LOG.write(t+'\n');LOG.flush()
 def cek(n,ok,*a):
@@ -31,7 +33,7 @@ def wait(e,t=60):
     say('HABIS WAKTU',e);return False
 klik=lambda s:js(f"document.querySelector({json.dumps(s)}).click()")
 kembali=lambda:(sh('adb shell input keyevent 4'),time.sleep(1.2))
-sh('adb shell settings put global hide_error_dialogs 1');time.sleep(20);sh('adb logcat -c')
+sh('adb shell settings put global hide_error_dialogs 1');time.sleep(20);sh('adb logcat -c');subprocess.Popen('adb logcat -v time *:I > hasil/logcat.txt',shell=True)
 buka();time.sleep(1);shot('00-mulai');sambung()
 try:
   cek('APK tanpa izin internet','android.permission.INTERNET' not in sh(f'adb shell dumpsys package {P}'))
@@ -72,5 +74,5 @@ try:
   js("Prefs.tema='lampu';Prefs.mode='gelap';Prefs.save();Prefs.apply()");time.sleep(1);shot('10-gelap')
   cek('tidak ada galat',js('window.GAL?GAL.length:0') in (0,None),js('window.GAL&&GAL.join(" | ")'));say('memori:',sh(f'adb shell dumpsys meminfo {P} | grep "TOTAL PSS"'))
   cek('tidak ada tutup paksa','FATAL EXCEPTION' not in sh('adb logcat -d'))
-except Exception as e: gagal+=1;say('BERHENTI',repr(e));shot('99-berhenti')
+except Exception as e: gagal+=1;say('BERHENTI',repr(e),'| emulator:',sh('adb devices',10).replace('\n',' '),'| proses qemu:',sh('pgrep -c qemu'));shot('99-berhenti')
 say('JUMLAH GAGAL:',gagal);say(sh("adb logcat -d | grep -E 'Larik|chromium.*(ERROR|CONSOLE)' | tail -15"));raise SystemExit(gagal>0)
