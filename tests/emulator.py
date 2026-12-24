@@ -1,4 +1,4 @@
-# Uji di Android sungguhan: dijalankan di GitHub Actions dengan emulator, dalam mode pesawat.
+# Uji di Android sungguhan: dijalankan di GitHub Actions dengan emulator.
 import json,subprocess,time,re,os,urllib.request,websocket
 def sh(c,t=120): return subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t).stdout.strip()
 os.makedirs('hasil',exist_ok=True);LOG=open('hasil/log.txt','w');gagal=0
@@ -31,9 +31,10 @@ def wait(e,t=60):
     say('HABIS WAKTU',e);return False
 klik=lambda s:js(f"document.querySelector({json.dumps(s)}).click()")
 kembali=lambda:(sh('adb shell input keyevent 4'),time.sleep(1.2))
-sh('adb shell settings put global hide_error_dialogs 1');sh('adb shell cmd connectivity airplane-mode enable');time.sleep(20);sh('adb logcat -c')
+sh('adb shell settings put global hide_error_dialogs 1');time.sleep(20);sh('adb logcat -c')
 buka();time.sleep(1);shot('00-mulai');sambung()
 try:
+  cek('APK tanpa izin internet','android.permission.INTERNET' not in sh(f'adb shell dumpsys package {P}'))
   cek('halaman siap tanpa internet',wait("typeof App!=='undefined'&&App.siap"))
   js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
   say(js('navigator.userAgent'));time.sleep(1);shot('01-kenal')
