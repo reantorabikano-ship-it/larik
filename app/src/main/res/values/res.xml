@@ -1,4 +1,8 @@
 <resources>
-    <color name="tinta">#1f3a78</color>
-    <style name="App" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">@drawable/mulai</item></style>
+    <color name="latar1">#e2e9f3</color>
+    <color name="latar">#d0dbea</color>
+    <color name="latar3">#bccbdf</color>
+    <color name="pena">#60749b</color>
+    <color name="titik">#a3604f</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@drawable/mulai</item><item name="android:windowLightStatusBar">true</item></style>
 </resources>

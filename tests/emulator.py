@@ -34,12 +34,13 @@ def wait(e,t=60):
 klik=lambda s:js(f"document.querySelector({json.dumps(s)}).click()")
 kembali=lambda:(sh('adb shell input keyevent 4'),time.sleep(1.2))
 sh('adb shell settings put global hide_error_dialogs 1');time.sleep(20);sh('adb logcat -c');subprocess.Popen('adb logcat -v time *:I > hasil/logcat.txt',shell=True)
-buka();time.sleep(1);shot('00-mulai');sambung()
+buka();shot('00-mulai');shot('00-mulai2');shot('00-mulai3');sambung()
 try:
   cek('APK tanpa izin internet','android.permission.INTERNET' not in sh(f'adb shell dumpsys package {P}'))
   cek('halaman siap tanpa internet',wait("typeof App!=='undefined'&&App.siap"))
   js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
   say(js('navigator.userAgent'));time.sleep(1);shot('01-kenal')
+  wait("document.getElementById('intro').open");time.sleep(1)
   for _ in range(3): klik('#iGo');time.sleep(.7)
   time.sleep(1);shot('02-rak');cek('jarak bilah status',js("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))>10"));cek('huruf dari dalam APK',js("document.fonts.check('16px Lora')&&document.fonts.check('16px \"DM Sans\"')"))
   for i in range(4):

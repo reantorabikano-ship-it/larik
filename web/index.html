@@ -5,11 +5,12 @@
 <title>Larik</title>
 <meta name="description" content="Menulis narasi, naskah, diary, dan buku dalam satu rak, tanpa internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#1f3a78">
+<meta name="theme-color" content="#d0dbea">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/dmsans.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script>/* tema dipasang sebelum layar digambar supaya tidak berkedip */
-var Prefs=(function(){var d={tema:'tinta',mode:'auto',tempo:'sedang',getar:true,urut:'sendiri',saring:'semua',wpm:115,mbesar:34,kenal:false};try{Object.assign(d,JSON.parse(localStorage.getItem('larik.set')||'{}'))}catch(e){}
+var Prefs=(function(){var d={tema:'tinta',mode:'auto',tempo:'sedang',getar:true,urut:'sendiri',saring:'semua',wpm:115,mbesar:34,pembuka:true,kenal:false};try{Object.assign(d,JSON.parse(localStorage.getItem('larik.set')||'{}'))}catch(e){}
 var r=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 d.dark=function(){return d.mode==='auto'?(r.dataset.theme?r.dataset.theme==='dark':mq.matches):d.mode==='gelap'};
 d.apply=function(){r.dataset.mode=d.dark()?'dark':'light';r.dataset.tema=d.tema};
@@ -19,6 +20,19 @@ mq.addEventListener('change',d.apply);new MutationObserver(d.apply).observe(r,{a
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--o1)"/><stop offset=".45" stop-color="var(--o2)"/><stop offset=".6" stop-color="var(--o3)"/><stop offset="1" stop-color="var(--o4)"/></linearGradient></defs></svg>
+<div id="splash" aria-hidden="true"><div id="sNama">Larik</div><svg id="sGaris" viewBox="0 0 220 34"><path pathLength="1" d="M4 18C24 6 38 28 58 17S92 7 112 17 146 27 166 16 198 10 216 17"/></svg><svg id="sPena" viewBox="39 33 30 41"><path stroke="none" d="M46 33H62L69 50 54 74 39 50Z"/><path d="M54 74V54"/><circle cx="54" cy="50" r="3.6"/></svg></div>
+<script>/* Pembuka jalan sendiri selagi aplikasi menyiapkan rak di belakangnya. Ketuk untuk melewati. */
+var Pembuka=(function(){var s=document.getElementById('splash'),E='cubic-bezier(.45,.05,.25,1)',lewat,lompat=new Promise(function(r){lewat=r}),sh=matchMedia('(prefers-reduced-motion:reduce)').matches||!Prefs.pembuka||!s.animate;
+s.addEventListener('pointerdown',lewat);
+var main=sh?Promise.resolve():Promise.race([document.fonts?document.fonts.load('600 54px "DM Sans"'):0,new Promise(function(r){setTimeout(r,400)})]).then(function(){
+  // ujung pena mengikuti lekuk garis yang sedang tergambar
+  var p=document.getElementById('sPena'),g=document.querySelector('#sGaris path'),n=16,k=[],L=g.getTotalLength();for(var i=0;i<=n;i++){var q=g.getPointAtLength(L*i/n);k.push({transform:'translate('+(q.x-110)+'px,'+(q.y-39)+'px) rotate(26deg) scale(.62)'})}
+  return p.animate([{transform:'none'},k[0]],{duration:380,delay:120,easing:E,fill:'both'}).finished.then(function(){var o={duration:760,easing:'cubic-bezier(.4,.1,.5,.95)',fill:'forwards'};
+    g.animate([{strokeDashoffset:1},{strokeDashoffset:0}],o);document.getElementById('sNama').animate([{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0% -20% 0)'}],o);return p.animate(k,o).finished})
+  .then(function(){return p.animate([k[n],{transform:k[n].transform+' translate(46px,-70px)',opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'}).finished})});
+var usai=Promise.race([main,lompat]).catch(function(){});
+return{usai:usai,buka:function(){if(!s.isConnected)return;if(sh){s.remove();return}s.style.pointerEvents='none';s.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-7%)'}],{duration:420,easing:E,fill:'forwards'}).finished.then(function(){s.remove()},function(){s.remove()})}}})();
+</script>
 <main id="shelf"><div id="strip"></div>
   <div id="field"><header>
     <button id="burger" class="ic" data-i="menu" aria-label="Buka menu"></button>
@@ -69,7 +83,7 @@ mq.addEventListener('change',d.apply);new MutationObserver(d.apply).observe(r,{a
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <input id="file" type="file" accept="image/*" hidden><input id="pack" type="file" accept=".larik,.json" hidden>
 <script>/* WebView yang terlalu lama tidak mengerti kode baru: beri tahu, jangan tampil kosong */
-try{new Function('var a;a??=1;a?.b')()}catch(e){document.body.innerHTML='<div id="kuno"><h2>Satu pembaruan lagi</h2><p>Larik memerlukan Android System WebView versi baru. Buka Play Store, cari "Android System WebView", lalu tekan Perbarui.</p></div>'}
+try{new Function('var a;a??=1;a?.b')()}catch(e){var sp=document.getElementById('splash');if(sp)sp.remove();document.body.innerHTML='<div id="kuno"><h2>Satu pembaruan lagi</h2><p>Larik memerlukan Android System WebView versi baru. Buka Play Store, cari "Android System WebView", lalu tekan Perbarui.</p></div>'}
 </script>
 <script defer src="js/host.js"></script>
 <script defer src="js/store.js"></script>

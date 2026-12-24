@@ -56,7 +56,7 @@ public class MainActivity extends ComponentActivity {
     private WebView web;
     private FrameLayout root;
     private boolean shown, gone;
-    private int back = 0xfff2f3ef;
+    private int back = 0xfff3f3ef;
     private String sent = "";
     private ValueCallback<Uri[]> waiting;
     private Insets bars = Insets.NONE;
@@ -112,7 +112,7 @@ public class MainActivity extends ComponentActivity {
         root = new FrameLayout(this);
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
-        icons(true);
+        icons((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
         web.addJavascriptInterface(new Host(), "LarikHost");
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);

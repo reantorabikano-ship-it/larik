@@ -4,7 +4,7 @@ const Icon=k=>{const t=document.createElement('template'),[m,a]=IC[k];t.innerHTM
 for(const e of document.querySelectorAll('[data-i]'))e.prepend(Icon(e.dataset.i));
 
 const App=(()=>{
-  const $=i=>document.getElementById(i),VER='0.2.1',grid=$('grid'),shelf=$('shelf'),reader=$('reader');let list=[],cur=null,view=null,mode='rak',tm=0,siap=false;
+  const $=i=>document.getElementById(i),VER='0.3.0',grid=$('grid'),shelf=$('shelf'),reader=$('reader');let list=[],cur=null,view=null,mode='rak',tm=0,siap=false;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
   /* ---- simpan otomatis ---- */
@@ -17,7 +17,7 @@ const App=(()=>{
   function toast(t,b,f){const e=$('toast'),host=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;if(e.parentNode!==host)host.append(e);e.hidden=true;void e.offsetWidth;e.hidden=false;e.firstChild.textContent=t;e.lastChild.textContent=b||'';e.lastChild.onclick=()=>{e.hidden=true;f?.()};clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,b?6000:3200)}
 
   /* ---- rak ---- */
-  const covers=new Map,jadi=new Map,RV='2|',CW=600,sig=a=>JSON.stringify([a.title,a.sub,a.cloth,a.motif,a.desain,a.foto,a.tf,a.kind,!!a.pin]);
+  const covers=new Map,jadi=new Map,RV='3|',CW=600,sig=a=>JSON.stringify([a.title,a.sub,a.cloth,a.motif,a.desain,a.foto,a.tf,a.kind,!!a.pin]);
   let line=Promise.resolve();
   function cover(a){let c=covers.get(a.id);const g=sig(a);if(c?.g===g)return c;if(!c){const i=new Image;i.alt='';i.draggable=false;c={im:i};covers.set(a.id,c)}c.g=g;c.im.width=CW;c.im.height=Math.round(CW*hOf(a));
     // sampul jadi disimpan, supaya rak langsung tampil saat aplikasi dibuka lagi; yang belum ada digambar bergiliran
@@ -101,9 +101,9 @@ const App=(()=>{
   const choice=(id,t,pic,on,f)=>{const b=el('button',{className:'opt',id,onclick:()=>{f();pickOne(b);Book.buzz(6);prev()}},pic,el('span',{},t));b.setAttribute('aria-pressed',on);return b};
   const PANE={
     judul(){const f=(id,t,k,m)=>{const i=el('input',{type:'text',id,maxLength:m,placeholder:t,'aria-label':t,autocomplete:'off',oninput:()=>{d[k]=i.value;prev()},onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();id==='title'?$('sub').focus():i.blur()}}});i.value=d[k];return i};return[f('title','Judul','title',60),f('sub','Keterangan kecil, boleh kosong','sub',60)]},
-    gambar(){const r=el('div',{className:'opts'}),ph=el('i',{className:'wx'},Icon('foto')),fb=choice('gb-foto','Foto sendiri',ph,!!d.foto,()=>{});fb.onclick=async()=>{const n=await pick();if(!n||!dlg.open)return;d.foto=n.id;await prev();pane()};r.append(fb,...Object.entries(MOTIF).map(([k,[t,f]])=>{const c=mk(116,116),x=c.getContext('2d'),q=tones(d);c.style.width='58px';x.fillStyle=q[5];x.fillRect(0,0,116,116);x.translate(58,58);x.scale(.88,.88);f(x,q[6],q[6]===q[1]?q[2]:blend(q[6],'#000000',.28),q[4]);return choice('gb-'+k,t,c,!d.foto&&d.motif===k,()=>{d.motif=k;d.foto=null})}));return[r]},
+    gambar(){const r=el('div',{className:'opts'}),ph=el('i',{className:'wx'},Icon('foto')),fb=choice('gb-foto','Foto sendiri',ph,!!d.foto,()=>{});fb.onclick=async()=>{const n=await pick();if(!n||!dlg.open)return;d.foto=n.id;await prev();pane()};r.append(fb,...Object.entries(MOTIF).map(([k,[t,f]])=>{const c=mk(116,116),x=c.getContext('2d'),q=tones(d);c.style.width='58px';x.fillStyle=q[5];x.fillRect(0,0,116,116);x.translate(58,58);x.scale(.88,.88);f(x,q[6],q[6]===q[1]?q[2]:blend(q[6],'#000000',.17),q[4]);return choice('gb-'+k,t,c,!d.foto&&d.motif===k,()=>{d.motif=k;d.foto=null})}));return[r]},
     desain(){return[el('div',{className:'opts'},...Object.entries(DESIGN).map(([k,t])=>{const c=mk(150,150*hOf(d));c.style.height='84px';coverCanvas({...d,desain:k,title:d.title||'Judul',sub:''},150,c);return choice('ds-'+k,t,c,d.desain===k,()=>d.desain=k)}))]},
-    warna(){const dot=el('i',{className:'dot'});dot.style.background=isHex(d.cloth)?d.cloth:'conic-gradient(#d8553f,#e0a93b,#5f9b6d,#3f7fb5,#7a5bb0,#d8553f)';const ob=el('button',{className:'opt',id:'wr-own',onclick:()=>Pick.open({value:d.cloth,start:tones(d)[1],on:c=>{d.cloth=c;prev()},done:()=>pane()})},dot,el('span',{},'Sendiri'));ob.setAttribute('aria-pressed',isHex(d.cloth));
+    warna(){const dot=el('i',{className:'dot'});dot.style.background=isHex(d.cloth)?d.cloth:'conic-gradient(#cf9384,#dcc08c,#9db79a,#93abc6,#ab9dc2,#cf9384)';const ob=el('button',{className:'opt',id:'wr-own',onclick:()=>Pick.open({value:d.cloth,start:tones(d)[1],on:c=>{d.cloth=c;prev()},done:()=>pane()})},dot,el('span',{},'Sendiri'));ob.setAttribute('aria-pressed',isHex(d.cloth));
       return[el('div',{className:'opts'},...CLOTH.map((c,i)=>{const k=el('i',{className:'dot'});k.style.background=`linear-gradient(135deg,${blend(c[1],'#ffffff',.16)},${c[2]} 62%,${c[4]} 62%)`;return choice('wr-'+i,c[0],k,d.cloth===i,()=>d.cloth=i)}),ob)]},
     huruf(){return[el('div',{className:'opts'},...Object.entries(FONT).map(([k,f])=>{const b=el('button',{className:'fchip',id:'hf-'+k,onclick:()=>{d.tf=k;pickOne(b);Book.buzz(6);prev()}},f[0]);b.style.font=fontCss(k,18);b.setAttribute('aria-pressed',d.tf===k);return b}))]}};
   async function pour(a){ // ciri khas: setetes tinta melebar, lalu menjadi meja tulis
@@ -142,7 +142,7 @@ const App=(()=>{
   const fld=(t,k,o,note)=>el('div',{className:'fld'},el('h3',{},t),Seg(k,o,Prefs[k],v=>{Prefs[k]=v;Prefs.save();if(k==='mode'){Prefs.apply();nav(dp,0)}if(k==='urut')rack()}),...(note?[el('p',{},note)]:[]));
   const DP={akar:['',()=>[link('baru','tulis','Tulisan baru','',()=>{drawer.close();jen.showModal()}),link('atur','atur','Pengaturan'),link('cara','info','Cara memakai'),link('tentang','buku','Tentang Larik')]],
     atur:['Pengaturan',()=>[link('tampilan','tema','Tema',TEMA[Prefs.tema]),link('baca','buku','Membaca',TEMPO[Prefs.tempo]),link('rak','rak','Susunan rak',URUT[Prefs.urut]),link('cadangan','cadang','Cadangan',Prefs.cadang?new Date(Prefs.cadang).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'Belum ada')]],
-    tampilan:['Tema',()=>[el('div',{className:'fld'},themes()),fld('Terang atau gelap','mode',MODE)]],
+    tampilan:['Tema',()=>{const c=el('input',{type:'checkbox',id:'pembuka',role:'switch',onchange:()=>{Prefs.pembuka=c.checked;Prefs.save()}});c.checked=Prefs.pembuka;return[el('div',{className:'fld'},themes()),fld('Terang atau gelap','mode',MODE),el('label',{className:'sw1'},'Animasi saat aplikasi dibuka',c)]}],
     baca:['Membaca',()=>{const c=el('input',{type:'checkbox',id:'getar',role:'switch',onchange:()=>{Prefs.getar=c.checked;Prefs.save();if(c.checked)Book.buzz(20)}});c.checked=Prefs.getar;return[fld('Gerakan halaman','tempo',TEMPO),el('label',{className:'sw1'},'Getar halus',c)]}],
     rak:['Susunan rak',()=>[fld('Urutan','urut',URUT,'Menyeret tulisan di rak otomatis memakai urutan manual.')]],
     cadangan:['Cadangan',()=>[el('p',{className:'lead'},Prefs.cadang?`Terakhir dicadangkan ${new Date(Prefs.cadang).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}.`:'Tulisanmu hanya ada di perangkat ini.'),el('p',{},'Cadangan menyatukan semua tulisan, foto, dan sampul dalam satu berkas .larik. Isi diary yang terkunci ikut di dalamnya dan tidak disandikan, jadi simpan berkasnya di tempat aman.'),el('button',{className:'cta',id:'bkGo',disabled:!list.length,onclick:()=>{drawer.close();backup()}},'Cadangkan semua'),el('button',{className:'cta alt',id:'bkIn',onclick:()=>{drawer.close();$('pack').click()}},'Buka berkas .larik'),el('p',{},'Tulisan yang sudah ada tidak ditimpa.')]],
@@ -162,13 +162,16 @@ const App=(()=>{
   addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(Mimbar.on&&e.key===' '&&e.target.id!=='mPlay'){e.preventDefault();$('mPlay').click();return}if(e.key==='Escape'){back();return}if(e.target.matches('input,textarea')||mode!=='baca'||Gulir.on||Mimbar.on)return;if(e.key==='ArrowRight')Book.go(1);if(e.key==='ArrowLeft')Book.go(-1)});
   window.larikBack=back;
   // ikon bilah status HP mengikuti warna di belakangnya
-  let bil='';const bilah=()=>{const on=i=>$(i).classList.contains('on'),f=$('intro').open||on('mimbar')||!shelf.classList.contains('away')&&!on('editor'),light=f||Prefs.dark(),c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),k=light+c;if(k!==bil){bil=k;Host.bar(light,c)}};
+  let bil='';const bilah=()=>{const on=i=>$(i).classList.contains('on'),light=Prefs.dark(),c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),k=light+c;if(k!==bil){bil=k;Host.bar(light,c)}};
   if(Host.android){const o=new MutationObserver(bilah);for(const e of[shelf,$('editor'),$('mimbar'),$('intro'),document.documentElement])o.observe(e,{attributes:true,attributeFilter:['class','open','data-mode','data-tema']});bilah()}
   // tombol kembali di HP: satu riwayat tambahan selalu disiapkan, jadi menekan kembali tidak langsung keluar
   const arm=()=>{try{history.pushState({l:1},'')}catch{}};if(matchMedia('(display-mode:standalone)').matches){arm();addEventListener('popstate',()=>{if(back())arm();else history.back()})}
 
   (async()=>{try{const[k,j]=await Promise.all([Store.all('karya'),Store.all('sampul')]);list=k.map(a=>{delete a.open;return a});for(const c of j)jadi.set(c.id,c)}catch(e){console.error(e)}
     if(!list.length&&!Prefs.isi){list=CONTOH();for(const a of list)await Store.put('karya',a).catch(()=>{});Prefs.isi=true;Prefs.save()}
-    await useFonts(['klasik','bersih']);rack();if(!Prefs.kenal)intro();navigator.storage?.persist?.().catch(()=>{});Store.sweep(list).catch(()=>{});setTimeout(()=>Book.warm(),900);siap=true;masuk()})();
+    await useFonts(['klasik','bersih']);rack();
+    // rak baru dibuka setelah pena selesai dan sampul yang terlihat sudah jadi
+    const lihat=[...document.querySelectorAll('#hero .cov,#grid .cov')].slice(0,5);await Promise.all([Pembuka.usai,Promise.race([Promise.all(sorted().slice(0,5).map(a=>covers.get(a.id)?.done)),wait(1500)])]).catch(()=>{});
+    if(!Prefs.kenal)intro();else if(!calm.matches&&Prefs.pembuka)lihat.forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(46px) scale(.95)'},{opacity:1,transform:'none'}],{duration:620,delay:90+i*70,easing:'cubic-bezier(.22,.8,.2,1)',fill:'backwards'}));Pembuka.buka();navigator.storage?.persist?.().catch(()=>{});Store.sweep(list).catch(()=>{});setTimeout(()=>Book.warm(),900);siap=true;masuk()})();
   return{toast,pick,list:sorted,back,open,get mode(){return mode},get siap(){return siap}}
 })();

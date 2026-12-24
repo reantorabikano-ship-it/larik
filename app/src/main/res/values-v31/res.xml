@@ -1,7 +1,3 @@
 <resources>
-    <style name="App" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@drawable/mulai</item>
-        <item name="android:windowSplashScreenBackground">@color/tinta</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_fg</item>
-    </style>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@drawable/mulai</item><item name="android:windowSplashScreenBackground">@color/latar</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/pena</item><item name="android:windowLightStatusBar">true</item></style>
 </resources>

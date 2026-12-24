@@ -1,0 +1,8 @@
+<resources>
+    <color name="latar1">#46557a</color>
+    <color name="latar">#38445f</color>
+    <color name="latar3">#2a3347</color>
+    <color name="pena">#e3cba2</color>
+    <color name="titik">#dda896</color>
+    <style name="App" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">@drawable/mulai</item></style>
+</resources>
