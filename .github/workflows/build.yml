@@ -1,0 +1,33 @@
+name: Bangun APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: bangun, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Periksa isi aplikasi
+        run: |
+          for f in web/js/*.js web/sw.js; do node --check "$f"; done
+          if grep -nE "(src|href)=\"https?://|url\(https?://" web/index.html web/app.css; then echo "Ada berkas yang diambil dari internet"; exit 1; fi
+          V=$(sed -n 's/^larikVersion=//p' gradle.properties); grep -q "VER='$V'" web/js/app.js; grep -q "larik-$V'" web/sw.js
+      - name: Bangun APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Rilis bila versinya baru
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=$(sed -n 's/^larikVersion=//p' gradle.properties)
+          cp app/build/outputs/apk/release/app-release.apk "Larik-$V.apk"; ls -l "Larik-$V.apk"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V sudah ada"; else gh release create "v$V" "Larik-$V.apk" --target "$GITHUB_SHA" --title "Larik $V" --notes-file CHANGELOG.md; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: Larik-apk, path: 'Larik-*.apk' }

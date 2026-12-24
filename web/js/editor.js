@@ -10,7 +10,7 @@ const Editor=(()=>{
   const KEYS=['paper','bf','fs'];
   const snap=()=>JSON.stringify([a.secs,KEYS.map(k=>a[k])]);
   const btn=()=>{$('eUndo').disabled=pos<1&&!ht;$('eRedo').disabled=pos>=H.length-1||!!ht};
-  function commit(){clearTimeout(ht);ht=0;const j=snap();if(j!==H[pos]){H.length=pos+1;H.push(j);if(H.length>80)H.shift();pos=H.length-1}btn()}
+  function commit(){clearTimeout(ht);ht=0;const j=snap();if(j!==H[pos]){H.length=pos+1;H.push(j);let besar=H.reduce((n,x)=>n+x.length,0);while(H.length>2&&(H.length>80||besar>8e6))besar-=H.shift().length;pos=H.length-1}btn()}
   const touch=go=>{save(a);if(go){clearTimeout(ht);ht=setTimeout(commit,700);btn()}else commit()};
   function step(d){if(ht)commit();const to=pos+d;if(to<0||to>=H.length)return;const was=a.secs.map(s=>JSON.stringify(s));pos=to;const[s,r]=JSON.parse(H[to]);a.secs=s;KEYS.forEach((k,n)=>a[k]=r[n]);save(a);Book.buzz(6);
     let k=s.findIndex((q,n)=>JSON.stringify(q)!==was[n]);if(k<0)k=Math.min(i,s.length-1);btn();turn(k,0)}

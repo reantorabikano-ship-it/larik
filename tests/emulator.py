@@ -1,0 +1,75 @@
+# Uji di Android sungguhan: dijalankan di GitHub Actions dengan emulator, dalam mode pesawat.
+import json,subprocess,time,re,os,urllib.request,websocket
+def sh(c,t=120): return subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t).stdout.strip()
+os.makedirs('hasil',exist_ok=True);LOG=open('hasil/log.txt','w');gagal=0
+def say(*a): t=' '.join(str(x) for x in a);print(t,flush=True);LOG.write(t+'\n');LOG.flush()
+def cek(n,ok,*a):
+    global gagal;gagal+=not ok;say('OK   ' if ok else 'GAGAL',n,*a)
+def shot(n): sh(f'adb exec-out screencap -p > hasil/{n}.png');sh(f'convert hasil/{n}.png -resize 400x -quality 88 hasil/{n}.jpg && rm hasil/{n}.png')
+P='id.larik.app'
+def buka():
+    sh(f'adb shell am start -n {P}/.MainActivity')
+def sambung():
+    global ws,N
+    for _ in range(60):
+        s=re.findall(r'webview_devtools_remote_\d+',sh('adb shell cat /proc/net/unix'))
+        if s: break
+        time.sleep(1)
+    sh('adb forward --remove-all');sh('adb forward tcp:9222 localabstract:'+s[-1]);time.sleep(2)
+    pg=[p for p in json.load(urllib.request.urlopen('http://localhost:9222/json')) if 'index.html' in p['url']][0]
+    ws=websocket.create_connection(pg['webSocketDebuggerUrl'],timeout=200,suppress_origin=True);N=0
+def js(e):
+    global N;N+=1;ws.send(json.dumps(dict(id=N,method='Runtime.evaluate',params=dict(expression=e,awaitPromise=True,returnByValue=True,userGesture=True))))
+    while True:
+        m=json.loads(ws.recv())
+        if m.get('id')==N:
+            r=m['result'];return 'GALAT '+json.dumps(r['exceptionDetails'])[:600] if 'exceptionDetails' in r else r['result'].get('value')
+def wait(e,t=60):
+    for _ in range(t*2):
+        if js(e) is True: return True
+        time.sleep(.5)
+    say('HABIS WAKTU',e);return False
+klik=lambda s:js(f"document.querySelector({json.dumps(s)}).click()")
+kembali=lambda:(sh('adb shell input keyevent 4'),time.sleep(1.2))
+sh('adb shell settings put global hide_error_dialogs 1');sh('adb shell cmd connectivity airplane-mode enable');time.sleep(20);sh('adb logcat -c')
+buka();time.sleep(1);shot('00-mulai');sambung()
+try:
+  cek('halaman siap tanpa internet',wait("typeof App!=='undefined'&&App.siap"))
+  js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
+  say(js('navigator.userAgent'));time.sleep(1);shot('01-kenal')
+  for _ in range(3): klik('#iGo');time.sleep(.7)
+  time.sleep(1);shot('02-rak');cek('jarak bilah status',js("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))>10"));cek('huruf dari dalam APK',js("document.fonts.check('16px Lora')&&document.fonts.check('16px \"DM Sans\"')"))
+  for i in range(4):
+    klik('#hero .cov');wait("App.mode==='baca'&&!Book.busy");js('Book.go(1)');time.sleep(1);wait('!Book.busy')
+    if not i: shot('03-baca')
+    kembali();wait("App.mode==='rak'")
+  cek('buka tutup 4x lewat tombol kembali',js("App.mode==='rak'"))
+  klik('#hero .cov');wait("App.mode==='baca'&&!Book.busy");js("window.FR=[];(()=>{let l=performance.now();const f=t=>{if(Book.busy)FR.push(Math.round(t-l));l=t;requestAnimationFrame(f)};requestAnimationFrame(f)})()")
+  X,Y=map(int,js("Math.round(innerWidth*devicePixelRatio)+' '+Math.round(innerHeight*devicePixelRatio)").split());a=js('Book.page')
+  for _ in range(2): sh(f'adb shell input swipe {int(X*.85)} {int(Y*.5)} {int(X*.2)} {int(Y*.47)} 250');wait('!Book.busy',10)
+  cek('geser membalik halaman',js('Book.page')>a,a,'->',js('Book.page'),'jeda bingkai tengah',js("FR.sort((a,b)=>a-b)[FR.length>>1]"),'ms');kembali();wait("App.mode==='rak'")
+  klik('#new');time.sleep(.8);klik('#jn-narasi');time.sleep(.8);js("(e=>{e.value='Uji di Android';e.dispatchEvent(new Event('input'))})(document.getElementById('title'))");shot('04-sampul')
+  js("for(let i=0;i<5;i++)document.getElementById('ok').click()");time.sleep(2.5);cek('ketuk lima kali tetap satu',js("App.list().filter(a=>a.title==='Uji di Android').length")==1)
+  r=js("(r=>Math.round((r.left+60)*devicePixelRatio)+' '+Math.round((r.top+60)*devicePixelRatio))(document.getElementById('area').getBoundingClientRect())").split();sh(f'adb shell input tap {r[0]} {r[1]}');time.sleep(2);sh("adb shell input text 'Kalimat%spertama%sdari%spapan%sketik'");time.sleep(1.5);shot('05-ketik')
+  cek('papan ketik menulis',js("document.getElementById('area').value")=='Kalimat pertama dari papan ketik',js("document.getElementById('area').value"));cek('alat disembunyikan saat mengetik',js("document.documentElement.classList.contains('kb')"))
+  sh('adb shell input keyevent 4');time.sleep(1.5);shot('06-meja')
+  # aplikasi dimatikan paksa: tulisan harus tetap ada
+  sh(f'adb shell am force-stop {P}');time.sleep(1);buka();time.sleep(3);sambung();wait("typeof App!=='undefined'&&App.siap")
+  cek('tulisan selamat setelah dimatikan paksa',js("App.list().some(a=>a.secs[0].t==='Kalimat pertama dari papan ketik')"));cek('sampul langsung dari simpanan',js("Store.all('sampul').then(l=>l.length>=5)"))
+  js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
+  js("App.open(App.list().find(a=>a.kind==='naskah'))");wait("App.mode==='baca'&&!Book.busy");klik('#rMode');time.sleep(.6);klik('#mPlay');time.sleep(3);shot('07-mimbar');cek('teks mimbar berjalan',js("document.getElementById('mBody').scrollTop>5"));kembali()
+  klik('#rShare');time.sleep(.7);klik('#oB .row:nth-child(2)');cek('PDF tersimpan',wait("document.getElementById('toast').innerText.includes('Download/Larik')",60),sh('adb shell ls -l /sdcard/Download/Larik'));shot('08-pdf')
+  klik('#oB .row:nth-child(4)');time.sleep(4);kembali();time.sleep(.5);kembali();wait("App.mode==='rak'")
+  # berkas .larik dari luar
+  sh('adb shell "cat /sdcard/Download/Larik/*.larik" > hasil/kirim.larik');say('berkas larik',os.path.getsize('hasil/kirim.larik'))
+  u=re.search(r'_id=(\d+)[^\n]*\.larik',sh('adb shell "content query --uri content://media/external/downloads --projection _id:_display_name"'))
+  n=js('App.list().length');js("App.list().filter(a=>a.kind==='naskah').forEach(a=>Store.del('karya',a.id));0");sh(f'adb shell am force-stop {P}');time.sleep(1)
+  if u: say(sh(f'adb shell am start -a android.intent.action.VIEW -t application/octet-stream -d content://media/external/downloads/{u.group(1)} --grant-read-uri-permission -n {P}/.MainActivity')[:160])
+  time.sleep(4);sambung();wait("typeof App!=='undefined'&&App.siap");time.sleep(2);cek('berkas .larik masuk ke rak',js('App.list().length')==n,js('App.list().length'),n);shot('09-kiriman')
+  # memori: buku 60 ribu kata
+  t=js("(async()=>{const k='Pasar itu hidup sebelum matahari dan lampu kecil digantung di tiang bambu. ',t=Array(60).fill(k.repeat(8)).join('\\n'),a={...App.list().find(a=>a.kind==='buku'),id:'uji',secs:Array.from({length:10},(_,i)=>({id:'s'+i,h:'Bab '+i,t}))};const s=performance.now(),v=await Tata.view(a);return Math.round(performance.now()-s)+' ms, '+v.pages.length+' halaman, '+wordsOf(a)+' kata'})()");say('menata buku tebal:',t)
+  js("Prefs.tema='lampu';Prefs.mode='gelap';Prefs.save();Prefs.apply()");time.sleep(1);shot('10-gelap')
+  cek('tidak ada galat',js('window.GAL?GAL.length:0') in (0,None),js('window.GAL&&GAL.join(" | ")'));say('memori:',sh(f'adb shell dumpsys meminfo {P} | grep "TOTAL PSS"'))
+  cek('tidak ada tutup paksa','FATAL EXCEPTION' not in sh('adb logcat -d'))
+except Exception as e: gagal+=1;say('BERHENTI',repr(e));shot('99-berhenti')
+say('JUMLAH GAGAL:',gagal);say(sh("adb logcat -d | grep -E 'Larik|chromium.*(ERROR|CONSOLE)' | tail -15"));raise SystemExit(gagal>0)

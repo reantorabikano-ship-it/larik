@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tanpa izin INTERNET: aplikasi ini memang tidak bisa mengirim apa pun ke luar. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application android:label="Larik" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="true" android:hardwareAccelerated="true" android:supportsRtl="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|uiMode">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <!-- WhatsApp dan pengelola berkas mengirim jenis berkas yang tidak dikenal sebagai octet-stream -->
+            <intent-filter android:label="Buka di Larik"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="content" android:mimeType="application/octet-stream" /></intent-filter>
+            <intent-filter android:label="Buka di Larik"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><data android:scheme="content" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.larik" /></intent-filter>
+            <intent-filter android:label="Buka di Larik"><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="application/octet-stream" /></intent-filter>
+        </activity>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.berkas" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/berkas" />
+        </provider>
+    </application>
+</manifest>

@@ -34,3 +34,21 @@ function Reorder(root,o){let s=null,t=0,mute=0;
   // sesudah menyeret, ketukan yang tersisa tidak boleh membuka tulisan; hold() memanggil click sendiri (isTrusted false)
   root.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-mute<350){e.preventDefault();e.stopPropagation()}},true)}
 
+/* Pemilih warna sendiri: bidang jenuh-terang dan pita warna. */
+const Pick=(()=>{const $=i=>document.getElementById(i),box=$('pick');let H=0,S=0,V=1,A=1,o=null,from=null;
+  const hex2=v=>Math.round(clamp(v)*255).toString(16).padStart(2,'0');
+  const rgb=()=>{const f=n=>{const k=(n+H/60)%6;return V-V*S*Math.max(0,Math.min(k,4-k,1))};return[f(5),f(3),f(1)]};
+  const value=()=>'#'+rgb().map(hex2).join('')+(o?.alpha&&A<.995?hex2(A):'');
+  function take(c){if(!/^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(c))return false;const[r,g,b]=rgb3(c).map(v=>v/255),x=Math.max(r,g,b),d=x-Math.min(r,g,b);V=x;S=x?d/x:0;if(d)H=60*(x===r?((g-b)/d+6)%6:x===g?(b-r)/d+2:(r-g)/d+4);A=o.alpha&&c.length>7?parseInt(c.slice(7),16)/255:1;return true}
+  function show(typing){const base='#'+rgb().map(hex2).join('');box.style.setProperty('--h',`hsl(${H} 100% 50%)`);box.style.setProperty('--c',base);$('sv').firstChild.style.cssText=`left:${S*100}%;top:${(1-V)*100}%;background:${base}`;$('hue').firstChild.style.left=H/3.6+'%';$('chip').style.setProperty('--v',value());if(!typing)$('hex').value=value().toUpperCase()}
+  const move=()=>{show();o.on(value())};
+  const drag=(id,f)=>{const e=$(id);let on=false;const go=ev=>{const r=e.getBoundingClientRect();f(clamp((ev.clientX-r.left)/r.width),clamp((ev.clientY-r.top)/r.height));move()};
+    e.onpointerdown=ev=>{on=true;e.setPointerCapture(ev.pointerId);go(ev)};e.onpointermove=ev=>{if(on)go(ev)};e.onpointerup=e.onpointercancel=()=>on=false;
+    e.onkeydown=ev=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(!d)return;ev.preventDefault();if(id==='sv'){S=clamp(S+d[0]*.02);V=clamp(V-d[1]*.02)}else if(id==='hue')H=clamp(H+(d[0]-d[1])*4,0,359.9);else A=clamp(A+(d[0]-d[1])*.03);move()}};
+  drag('sv',(x,y)=>{S=x;V=1-y});drag('hue',x=>H=Math.min(359.9,x*360));
+  $('hex').oninput=e=>{let c=e.target.value.trim();if(c&&c[0]!=='#')c='#'+c;if(take(c)){show(true);o.on(value())}};$('hex').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+  let ok=false;$('pOk').onclick=()=>{ok=true;box.close()};$('pNo').onclick=()=>box.close();
+  box.addEventListener('pointerdown',e=>{if(e.target===box&&e.clientY<box.getBoundingClientRect().top)box.close()});
+  box.addEventListener('close',()=>{const q=o,k=ok;o=null;if(!k)q.on(from);q.done?.(k)});
+  // from: nilai sebelum dibuka, dikembalikan bila batal; start: warna awal pada bidang
+  return{open(q){o=q;from=q.value;ok=false;if(!take(isHex(q.value)?q.value:q.start||'#6f8fd8'))take('#6f8fd8');show();box.showModal();$('sv').focus({preventScroll:true})},get on(){return box.open},shut:()=>box.close()}})();

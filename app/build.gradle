@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+    namespace 'id.larik.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'id.larik.app'
+        minSdk 26
+        targetSdk 36
+        versionName larikVersion
+        versionCode larikCode.toInteger()
+    }
+    signingConfigs {
+        // Kunci uji coba. Ganti dengan kunci rahasia sebelum masuk Play Store.
+        uji { storeFile rootProject.file('signing/uji.p12'); storeType 'PKCS12'; storePassword 'larik-uji'; keyAlias 'larik'; keyPassword 'larik-uji' }
+    }
+    buildTypes { release { signingConfig signingConfigs.uji; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = ['../web'] } }
+    lint { checkReleaseBuilds false }
+}
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.webkit:webkit:1.13.0'
+}

@@ -1,10 +1,10 @@
 /* Penyimpanan lokal di IndexedDB, dengan cadangan memori bila diblokir. */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const Store=(()=>{
-  let db=null;const mem={karya:new Map,foto:new Map};
-  const ready=new Promise(res=>{try{const q=indexedDB.open('larik',1);
-    q.onupgradeneeded=()=>{for(const n of['karya','foto'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})};
-    q.onsuccess=()=>{db=q.result;res()};q.onerror=q.onblocked=()=>res()}catch{res()}});
+  let db=null;const mem={karya:new Map,foto:new Map,sampul:new Map};
+  const ready=new Promise(res=>{try{const q=indexedDB.open('larik',2);
+    q.onupgradeneeded=()=>{for(const n of['karya','foto','sampul'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})};
+    q.onsuccess=()=>{db=q.result;db.onversionchange=()=>db.close();res()};q.onerror=q.onblocked=()=>res()}catch{res()}});
   const run=(s,mode,f)=>ready.then(()=>new Promise((ok,no)=>{const t=db.transaction(s,mode),r=f(t.objectStore(s));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)}));
   const all=async s=>{await ready;return db?run(s,'readonly',o=>o.getAll()):[...mem[s].values()]};
   const get=async(s,k)=>{await ready;return db?run(s,'readonly',o=>o.get(k)):mem[s].get(k)};
@@ -16,6 +16,6 @@ const Store=(()=>{
   async function addPhoto(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=mk(b.width*k,b.height*k),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();
     const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),v={id:uid(),blob,w:c.width,h:c.height};await put('foto',v);return{id:v.id,a:v.w/v.h}}
   // foto yang tidak dipakai karya mana pun dibuang saat aplikasi dibuka
-  async function sweep(list){const used=new Set;for(const a of list){if(a.foto)used.add(a.foto);for(const s of a.secs)if(s.foto)used.add(s.foto.id)}for(const f of await all('foto'))if(!used.has(f.id))await del('foto',f.id)}
+  async function sweep(list){const used=new Set;for(const a of list){if(a.foto)used.add(a.foto);for(const s of a.secs)if(s.foto)used.add(s.foto.id)}for(const f of await all('foto'))if(!used.has(f.id))await del('foto',f.id);for(const c of await all('sampul'))if(!list.some(a=>a.id===c.id))await del('sampul',c.id)}
   return{all,get,put,del,bitmap,addPhoto,sweep}
 })();

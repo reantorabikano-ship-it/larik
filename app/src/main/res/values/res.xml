@@ -1,0 +1,4 @@
+<resources>
+    <color name="tinta">#1f3a78</color>
+    <style name="App" parent="android:Theme.Material.NoActionBar"><item name="android:windowBackground">@drawable/mulai</item></style>
+</resources>
