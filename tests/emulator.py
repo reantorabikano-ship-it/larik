@@ -48,7 +48,7 @@ try:
     kembali();wait("App.mode==='rak'")
   cek('buka tutup 4x lewat tombol kembali',js("App.mode==='rak'"))
   klik('#hero .cov');wait("App.mode==='baca'&&!Book.busy");js("window.FR=[];(()=>{let l=performance.now();const f=t=>{if(Book.busy)FR.push(Math.round(t-l));l=t;requestAnimationFrame(f)};requestAnimationFrame(f)})()")
-  X,Y=map(int,js("Math.round(innerWidth*devicePixelRatio)+' '+Math.round(innerHeight*devicePixelRatio)").split());a=js('Book.page')
+  X,Y=map(int,js("Math.round(innerWidth*devicePixelRatio)+' '+Math.round(innerHeight*devicePixelRatio)").split());js('Book.jump(0)');time.sleep(2);wait('!Book.busy');a=js('Book.page')
   for _ in range(2): sh(f'adb shell input swipe {int(X*.85)} {int(Y*.5)} {int(X*.2)} {int(Y*.47)} 250');wait('!Book.busy',10)
   cek('geser membalik halaman',js('Book.page')>a,a,'->',js('Book.page'),'jeda bingkai tengah',js("FR.sort((a,b)=>a-b)[FR.length>>1]"),'ms');kembali();wait("App.mode==='rak'")
   klik('#new');time.sleep(.8);klik('#jn-narasi');time.sleep(.8);js("(e=>{e.value='Uji di Android';e.dispatchEvent(new Event('input'))})(document.getElementById('title'))");shot('04-sampul')
@@ -61,7 +61,7 @@ try:
   cek('tulisan selamat setelah dimatikan paksa',js("App.list().some(a=>a.secs[0].t==='Kalimat pertama dari papan ketik')"));cek('sampul langsung dari simpanan',js("Store.all('sampul').then(l=>l.length>=5)"))
   js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
   js("App.open(App.list().find(a=>a.kind==='naskah'))");wait("App.mode==='baca'&&!Book.busy");klik('#rMode');time.sleep(.6);klik('#mPlay');time.sleep(3);shot('07-mimbar');cek('teks mimbar berjalan',js("document.getElementById('mBody').scrollTop>5"));kembali()
-  klik('#rShare');time.sleep(.7);klik('#oB .row:nth-child(2)');cek('PDF tersimpan',wait("document.getElementById('toast').innerText.includes('Download/Larik')",60),sh('adb shell ls -l /sdcard/Download/Larik'));shot('08-pdf')
+  klik('#rShare');time.sleep(.7);klik('#oB .row:nth-child(2)');cek('PDF tersimpan',wait("document.getElementById('toast').innerText.includes('Download/Larik')",60),sh('adb shell ls -l /sdcard/Download/Larik'));time.sleep(1);shot('08-pdf')
   klik('#oB .row:nth-child(4)');time.sleep(4);kembali();time.sleep(.5);kembali();wait("App.mode==='rak'")
   # berkas .larik dari luar
   sh('adb shell "cat /sdcard/Download/Larik/*.larik" > hasil/kirim.larik');say('berkas larik',os.path.getsize('hasil/kirim.larik'))

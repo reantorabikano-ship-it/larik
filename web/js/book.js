@@ -42,12 +42,12 @@ const Book=(()=>{
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());vaoN=ix.length;ix.push(0,nx,ny*(nx+1),nx,ny*(nx+1)+nx,ny*(nx+1)); // bidang datar cukup dua segitiga
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
     gl.uniform1i(U.tF,0);gl.uniform1i(U.tB,1);gl.uniform1f(U.persp,.3);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    aniso=gl.getExtension('EXT_texture_filter_anisotropic');blank=null;tx.clear();return true}
+    aniso=gl.getExtension('EXT_texture_filter_anisotropic');blank=null;tx.clear();const p=mk(1,1);p.getContext('2d').fillRect(0,0,1,1);kosong=upload(p);return true}
   cv.addEventListener('webglcontextlost',e=>e.preventDefault());
   cv.addEventListener('webglcontextrestored',()=>{init();if(al)prep()});
 
   /* ---- tekstur halaman ---- */
-  let blank,al=null;const tx=new Map; // kunci -> {t, wait}
+  let blank,kosong,al=null;const tx=new Map; // kunci -> {t, wait}
   function upload(c){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);return t}
@@ -103,7 +103,7 @@ const Book=(()=>{
   const prog=l=>clamp((PW-l.F.x)/(2*PW));
 
   function draw(){
-    if(!al||!on)return;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);
+    if(!al||!on)return;for(const u of[gl.TEXTURE1,gl.TEXTURE0]){gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,kosong)}gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);
     let sc=V.S,ox=V.w/2,oy=V.cy,cx=cam;const p=lid?lid.p:1;
     const rp=rear?rear.p:0;if(lid&&V.two)cx=mix(PW*BOARD/2,0,smooth(p));if(rear&&V.two)cx=mix(0,-PW*BOARD/2,smooth(rp));
     if(grid&&grid.t<1){const r=grid.rect,t=grid.t,s0=r.height/BOARD;sc=s0*(V.S/s0)**t;const m=(sc-s0)/((V.S-s0)||1);ox=mix(r.left+r.width/2,ox,m);oy=mix(r.top+r.height/2,oy,m)-Math.sin(PI*t)*V.h*.02;cx=mix(PW*BOARD/2,cx,m)}
