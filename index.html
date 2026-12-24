@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Larik</title>
+<meta name="description" content="Menulis narasi, naskah, diary, dan buku dalam satu rak, tanpa internet.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#1f3a78">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script>/* tema dipasang sebelum layar digambar supaya tidak berkedip */
+var Prefs=(function(){var d={tema:'tinta',mode:'auto',tempo:'sedang',getar:true,urut:'sendiri',saring:'semua',wpm:115,mbesar:34,kenal:false};try{Object.assign(d,JSON.parse(localStorage.getItem('larik.set')||'{}'))}catch(e){}
+var r=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
+d.dark=function(){return d.mode==='auto'?(r.dataset.theme?r.dataset.theme==='dark':mq.matches):d.mode==='gelap'};
+d.apply=function(){r.dataset.mode=d.dark()?'dark':'light';r.dataset.tema=d.tema};
+d.save=function(){try{var o={};for(var k in d)if(typeof d[k]!=='function')o[k]=d[k];localStorage.setItem('larik.set',JSON.stringify(o))}catch(e){}};
+mq.addEventListener('change',d.apply);new MutationObserver(d.apply).observe(r,{attributes:true,attributeFilter:['data-theme']});d.apply();return d})();
+</script>
+</head>
+<body>
+<main id="shelf">
+  <div id="field"><header>
+    <button id="burger" class="ic" data-i="menu" aria-label="Buka menu"></button>
+    <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="nb" d="M10 1h12l4 14-10 16L6 15z"/><path class="nl" d="M16 29V16"/><circle class="nc" cx="16" cy="14" r="2.600"/></svg><b>Larik</b></h1>
+    <button id="find" class="ic" data-i="cari" aria-label="Cari tulisan"></button>
+    <div id="seek" hidden><input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Cari judul atau isi tulisan" aria-label="Cari tulisan"><button id="qx" class="ic" data-i="tutup" aria-label="Tutup pencarian"></button></div>
+  </header><div id="hero"></div></div>
+  <nav id="chips" aria-label="Saring jenis"></nav>
+  <div id="grid"></div>
+  <p id="none" class="void" hidden role="status"></p>
+  <button id="new" class="cta"><span data-i="tulis"></span>Tulisan baru</button>
+</main>
+
+<canvas id="gl" aria-label="Halaman tulisan. Geser untuk membalik." tabindex="-1"></canvas>
+
+<section id="reader" class="ui" inert aria-label="Membaca">
+  <div class="top"><button id="rBack" class="ic" data-i="kiri" aria-label="Kembali ke rak"></button><h2 id="rTitle"></h2><button id="rMode" class="ic"></button><button id="rShare" class="ic" data-i="bagi" aria-label="Bagikan"></button><button id="rEdit" class="pill">Sunting</button></div>
+  <div class="bot"><button id="prev" class="ic" data-i="kiri" aria-label="Halaman sebelumnya"></button><input id="scrub" type="range" min="0" value="0" aria-label="Lompat ke halaman"><output id="count"></output><button id="next" class="ic" data-i="kanan" aria-label="Halaman berikutnya"></button></div>
+</section>
+
+<section id="scroll" class="ui" inert aria-label="Baca menggulir"><div class="top"><button id="sBack" class="ic" data-i="kiri" aria-label="Kembali ke buku"></button><h2 id="sTitle"></h2></div><article id="sBody" tabindex="0"></article></section>
+
+<section id="mimbar" class="ui" inert aria-label="Mode mimbar">
+  <div class="top"><button id="mBack" class="ic" data-i="tutup" aria-label="Keluar dari mimbar"></button><h2 id="mTime" role="timer"></h2><button id="mSmall" class="ic" aria-label="Perkecil huruf">A</button><button id="mBig" class="ic" aria-label="Perbesar huruf">A</button></div>
+  <article id="mBody" tabindex="0"></article><i id="mLine" aria-hidden="true"></i>
+  <div class="bot"><button id="mPlay" class="ic"></button><input id="mSpeed" type="range" min="70" max="180" step="5" aria-label="Kecepatan berjalan"><output id="mOut"></output></div>
+</section>
+
+<section id="editor" class="ui" inert aria-label="Menulis">
+  <div class="top"><button id="eBack" class="ic" data-i="kiri" aria-label="Selesai menulis"></button><h2 id="eTitle"></h2><button id="eUndo" class="ic" data-i="urung" aria-label="Urungkan"></button><button id="eRedo" class="ic" data-i="ulang" aria-label="Ulangi"></button><button id="eDone" class="pill">Selesai</button></div>
+  <div id="pager"><button id="ePrev" class="ic" data-i="kiri" aria-label="Bagian sebelumnya"></button><button id="eNum"></button><button id="eNext" class="ic" data-i="kanan" aria-label="Bagian berikutnya"></button></div>
+  <button id="ask"><span data-i="tanya"></span><span id="askT"></span></button>
+  <div id="sheetp"><input id="eHead" type="text" maxlength="80" autocomplete="off"><img id="eFoto" alt="Foto hari ini" hidden><textarea id="area" spellcheck="false" aria-label="Isi tulisan"></textarea><div id="quick"><span id="eCount"></span><button id="kJeda">Jeda</button><button id="kMiring"><em>Miring</em></button></div></div>
+  <div id="tray"><div id="panel"></div><nav id="tabs"></nav></div>
+</section>
+
+<div id="ink" aria-hidden="true" hidden><i></i></div>
+
+<dialog id="drawer" aria-label="Menu"><div id="dpage"></div></dialog>
+<dialog id="jenis" class="sh" aria-labelledby="jT"><div class="dh"><h2 id="jT">Mau menulis apa?</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="jList"></div></dialog>
+<dialog id="sheet" class="sh" aria-labelledby="shT"><div class="dh"><button id="shB" class="ic" data-i="kiri" aria-label="Ganti jenis"></button><h2 id="shT"></h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div>
+  <div id="cwrap"><canvas id="cprev" aria-label="Pratinjau sampul"></canvas></div><div id="ctabs" role="tablist"></div><div id="cpane"></div><button id="ok" class="cta"></button></dialog>
+<dialog id="out" class="sh" aria-labelledby="oT"><div class="dh"><h2 id="oT">Bagikan</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="oB"></div></dialog>
+<dialog id="lock" class="sh" aria-labelledby="lT"><div class="dh"><h2 id="lT"></h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><p id="lP" role="status"></p><div id="lDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="lPad"></div><div id="lHint"></div></dialog>
+<dialog id="intro" aria-label="Perkenalan"><div id="iB"></div></dialog>
+<div id="menu" hidden role="menu"></div>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<input id="file" type="file" accept="image/*" hidden><input id="pack" type="file" accept=".larik,.json,application/json" hidden>
+<script defer src="js/host.js"></script>
+<script defer src="js/store.js"></script>
+<script defer src="js/draw.js"></script>
+<script defer src="js/book.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/contoh.js"></script>
+<script defer src="js/editor.js"></script>
+<script defer src="js/baca.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>

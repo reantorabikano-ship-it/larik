@@ -1,0 +1,8 @@
+Huruf di folder ini memakai SIL Open Font License 1.1 (https://openfontlicense.org).
+Berkasnya sudah diperkecil ke huruf Latin.
+
+dmsans.woff            DM Sans
+lora.woff, lora-i.woff Lora
+cardo.woff, cardo-i.woff Cardo
+ketik.woff             Anonymous Pro
+santai.woff            Comic Relief
