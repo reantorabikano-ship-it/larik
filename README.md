@@ -2,14 +2,15 @@
 
 Aplikasi menulis yang memperlakukan setiap tulisan sebagai benda: punya sampul, bisa dibuka, dan halamannya bisa dibalik. Tanpa akun, tanpa server, dan tetap jalan tanpa internet.
 
-## Empat jenis tulisan
+## Tiga bentuk
 
-| Jenis | Kegunaan | Pembeda |
+| Bentuk | Kegunaan | Pembeda |
 |---|---|---|
-| Narasi | Satu gagasan yang utuh | Dipandu dari pembuka sampai penutup, dengan halaman rujukan |
-| Naskah | Ceramah, pidato, sambutan | Mode mimbar dengan teks berjalan, dan perkiraan durasi |
-| Diary | Catatan harian | Satu halaman per hari, cuaca hati, foto, kunci yang menyandikan isinya |
-| Buku | Tulisan panjang | Bab, daftar isi otomatis, menjilid tulisan lain dari rak |
+| Tulisan | Cerita, esai, pidato, atau apa saja | Satu lembar yang mengalir, bagian yang namanya bebas, dan Mode tampil dengan teks berjalan |
+| Diary | Catatan harian | Satu lembar per hari, kalender, cuaca hati, foto, kunci yang menyandikan isinya |
+| Buku | Tulisan panjang | Bab yang bisa diseret, daftar isi otomatis, menjadikan tulisan lain sebagai bab |
+
+Menulis tidak didahului pengaturan. Sampulnya dibuatkan setelah selesai, dan bisa diganti. Bentuknya juga bisa diubah belakangan.
 
 Di luar itu ada **Bacaan**: PDF, Word (.docx), atau teks yang diimpor untuk dibaca. PDF bisa dibaca sebagai teks yang ditata ulang atau sebagai halaman aslinya. Salinannya bisa dijadikan Buku untuk disunting.
 
@@ -44,18 +45,18 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 | `app/` | Pembungkus Android yang memuat `web/` dari dalam APK |
 | `web/index.html`, `web/app.css` | Kerangka layar, empat tema, terang dan gelap |
 | `web/js/store.js` | Penyimpanan IndexedDB: tulisan, foto, sampul jadi, dan PDF asli |
-| `web/js/draw.js` | Jenis tulisan, pertanyaan pemancing, sampul, dan penata halaman |
+| `web/js/draw.js` | Bentuk tulisan, pertanyaan pemancing, sampul, dan penata halaman |
 | `web/js/book.js` | Mesin buku 3D (WebGL2) |
-| `web/js/editor.js` | Meja tulis |
+| `web/js/editor.js` | Lembar tulis, daftar bab, dan kalender diary |
 | `web/js/kunci.js` | Penyandian diary, kode pemulihan, dan lembar kunci |
 | `web/js/sisip.js` | Menyisipkan ayat, hadis, dan kutipan |
 | `web/js/ide.js` | Laci ide |
-| `web/js/baca.js` | Baca menggulir dan mode mimbar |
+| `web/js/baca.js` | Baca menggulir dan Mode tampil |
 | `web/js/arah.js` | Menuju bab, halaman, penanda, pencarian, dan lembar Info |
 | `web/js/ekspor.js` | Ekspor PDF, Word, gambar, teks, dan berkas `.larik` |
 | `web/js/impor.js` | Membaca PDF, Word, dan teks |
 | `web/pustaka/` | pdf.js 6.2.108 (Apache 2.0) beserta huruf cadangannya, dimuat hanya saat membuka PDF |
-| `web/js/app.js` | Rak, pembuatan sampul, menu, kunci PIN, cadangan |
+| `web/js/app.js` | Rak, sampul, menu, mengubah bentuk, kunci PIN, cadangan |
 | `web/js/ui.js` | Pilihan bersegmen, seret untuk mengurutkan, pemilih warna |
 | `web/js/contoh.js` | Contoh tulisan untuk pengguna baru |
 | `web/js/host.js` | Jembatan ke perangkat: simpan, kirim, salin |
@@ -65,7 +66,7 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 
 - **Tema:** tambah satu blok `[data-tema=...]` beserta versi gelapnya di `web/app.css`, lalu daftarkan namanya di `TEMA` pada `web/js/app.js`.
 - **Gambar sampul:** tambah satu entri di `MOTIF` pada `web/js/draw.js`. Kotak gambarnya 100 x 100 dengan titik tengah di 0,0.
-- **Pertanyaan pemancing:** ubah `guide` atau `ask` di `KIND` pada `web/js/draw.js`.
+- **Pertanyaan pemancing:** ubah `ask` di `KIND` pada `web/js/draw.js`.
 
 ## Yang perlu diketahui
 

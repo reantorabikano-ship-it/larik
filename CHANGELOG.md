@@ -1,20 +1,23 @@
-Laci ide, susunan ayat dan hadis yang rapi, dan diary yang benar-benar tersandi.
+Menulis jadi lebih langsung: pilih bentuk, mulai mengetik, sampulnya menyusul.
 
-**Laci ide**
-- Ketuk ikon lampu di rak untuk mencatat pikiran yang lewat, tanpa memilih jenis atau sampul
-- Idenya bisa dijadikan tulisan baru atau dimasukkan ke tulisan yang sudah ada
-- Bagikan teks dari aplikasi lain ke Larik, atau tahan ikon Larik lalu pilih Catat ide
+**Tiga bentuk saja**
+- Tulisan untuk cerita, esai, pidato, atau apa saja. Bagiannya ditambah kalau perlu dan namanya bebas
+- Diary untuk catatan per hari, dan Buku untuk tulisan panjang dengan bab
+- Narasi dan naskah dari versi sebelumnya berubah menjadi Tulisan. Isi, pita, dan tempat bacanya ikut terbawa
 
-**Ayat, hadis, dan kutipan**
-- Tombol Sisipkan di meja tulis menyusun teks Arab, arti, dan sumbernya secara seragam di buku, mimbar, PDF, dan Word
-- Huruf Arab bawaan yang jelas harakatnya, dengan dua pilihan ukuran di Tampilan baca
+**Menulis dulu, sampul belakangan**
+- Setelah Selesai, gambar dan warna sampulnya dipilihkan, dan tetap bisa diganti
+- Kutipan, ayat, hadis, dan gambar tampil sebagai kartu di lembar. Ketuk untuk mengubahnya
 
-**Diary**
-- Diary yang dikunci kini disandikan beserta fotonya, juga di dalam berkas cadangan
-- Pilih PIN 6 angka atau kata sandi, dan simpan kode pemulihan untuk berjaga-jaga bila lupa
-- Diary yang sudah memakai PIN dipindahkan otomatis saat pertama kali dibuka
+**Buku dan diary**
+- Bab diseret untuk diurutkan, dan nomornya berganti sendiri. Tulisan dari rak bisa dimasukkan sebagai bab
+- Tulis hari ini membuka lembar hari ini. Ketuk tanggalnya untuk membuka kalender
+
+**Mengubah bentuk**
+- Tulisan bisa dijadikan buku atau dipindahkan ke satu hari di diary, dan buku bisa dijadikan tulisan
+- Satu hari di diary bisa disalin menjadi tulisan
 
 **Lainnya**
-- Animasi pembuka ditulis ulang supaya tetap mulus selagi aplikasi menyiapkan isinya
+- Mode mimbar kini bernama Mode tampil dan bisa dipakai untuk semua Tulisan
 
-Kalau sudah memakai versi 0.4.1, pasang langsung di atasnya. Kalau masih memakai versi yang lebih lama, buat cadangan, hapus aplikasinya, lalu pasang versi ini dan buka cadangannya.
+Kalau sudah memakai versi 0.4.1 atau 0.5.0, pasang langsung di atasnya. Kalau masih memakai versi yang lebih lama, buat cadangan, hapus aplikasinya, lalu pasang versi ini dan buka cadangannya.

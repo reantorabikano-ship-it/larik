@@ -52,22 +52,28 @@ try:
   X,Y=map(int,js("Math.round(innerWidth*devicePixelRatio)+' '+Math.round(innerHeight*devicePixelRatio)").split());js('Book.jump(0)');time.sleep(2);wait('!Book.busy');a=js('Book.page')
   for _ in range(2): sh(f'adb shell input swipe {int(X*.85)} {int(Y*.5)} {int(X*.2)} {int(Y*.47)} 250');wait('!Book.busy',10)
   cek('geser membalik halaman',js('Book.page')>a,a,'->',js('Book.page'),'jeda bingkai tengah',js("FR.sort((a,b)=>a-b)[FR.length>>1]"),'ms');kembali();wait("App.mode==='rak'")
-  klik('#new');time.sleep(.8);klik('#jn-narasi');time.sleep(.8);js("(e=>{e.value='Uji di Android';e.dispatchEvent(new Event('input'))})(document.getElementById('title'))");shot('04-sampul')
-  js("for(let i=0;i<5;i++)document.getElementById('ok').click()");time.sleep(2.5);cek('ketuk lima kali tetap satu',js("App.list().filter(a=>a.title==='Uji di Android').length")==1)
-  r=js("(r=>Math.round((r.left+60)*devicePixelRatio)+' '+Math.round((r.top+60)*devicePixelRatio))(document.getElementById('area').getBoundingClientRect())").split();sh(f'adb shell input tap {r[0]} {r[1]}');time.sleep(2);sh("adb shell input text 'Kalimat%spertama%sdari%spapan%sketik'");time.sleep(1.5);shot('05-ketik')
-  cek('papan ketik menulis',js("document.getElementById('area').value")=='Kalimat pertama dari papan ketik',js("document.getElementById('area').value"));cek('alat disembunyikan saat mengetik',js("document.documentElement.classList.contains('kb')"))
+  klik('#new');time.sleep(.8);klik('#jn-tulisan');time.sleep(1.5);shot('04-lembar')
+  r=js("(r=>Math.round((r.left+60)*devicePixelRatio)+' '+Math.round((r.top+12)*devicePixelRatio))(document.querySelector('.ar').getBoundingClientRect())").split();sh(f'adb shell input tap {r[0]} {r[1]}');time.sleep(2);sh("adb shell input text 'Kalimat%spertama%sdari%spapan%sketik'");time.sleep(1.5);shot('05-ketik')
+  cek('papan ketik menulis',js("document.querySelector('.ar').value")=='Kalimat pertama dari papan ketik',js("document.querySelector('.ar').value"));cek('bilah alat di atas papan ketik',js("document.documentElement.classList.contains('kb')&&document.getElementById('eBar').getBoundingClientRect().bottom<=visualViewport.height+1"),js("document.getElementById('eBar').getBoundingClientRect().bottom+' '+visualViewport.height"))
   sh('adb shell input keyevent 4');time.sleep(1.5);shot('06-meja')
   # aplikasi dimatikan paksa: tulisan harus tetap ada
   sh(f'adb shell am force-stop {P}');time.sleep(1);buka();time.sleep(3);sambung();wait("typeof App!=='undefined'&&App.siap")
-  cek('tulisan selamat setelah dimatikan paksa',js("App.list().some(a=>a.secs[0].t==='Kalimat pertama dari papan ketik')"));cek('sampul langsung dari simpanan',js("Store.all('sampul').then(l=>l.length>=5)"))
+  cek('tulisan selamat setelah dimatikan paksa',js("App.list().some(a=>a.secs[0].t==='Kalimat pertama dari papan ketik')"));cek('draf menjadi tulisan bersampul',js("(a=>!a.draf&&a.title)(App.list().find(a=>a.secs[0].t==='Kalimat pertama dari papan ketik'))")=='Kalimat pertama dari papan ketik');time.sleep(2);cek('sampul langsung dari simpanan',js("Store.all('sampul').then(l=>l.length>=5)"))
+  js("(async()=>{const a=App.list().find(a=>a.secs[0].t==='Kalimat pertama dari papan ketik');a.title='Uji di Android';await Store.put('karya',a)})()")
+  # tulis, selesai, sampul, rak
+  klik('#new');time.sleep(.6);klik('#jn-buku');time.sleep(1.2);js("(e=>{e.value='Bab satu';e.dispatchEvent(new Event('input'))})(document.querySelector('.jb'));(e=>{e.value='Isi bab satu.';e.dispatchEvent(new Event('input'))})(document.querySelector('.ar'))")
+  klik('#eTambah');time.sleep(.6);js("(e=>{e.value='Bab dua';e.dispatchEvent(new Event('input'))})(document.querySelector('.jb'))");klik('#kePeta');time.sleep(1.5)
+  if js("document.documentElement.classList.contains('kb')"): kembali()
+  p=js("(r=>[r.left+r.width/2,r.top+r.height/2,r.height].map(v=>Math.round(v*devicePixelRatio)).join(' '))(document.querySelectorAll('.peg')[1].getBoundingClientRect())").split();sh(f'adb shell input draganddrop {p[0]} {p[1]} {p[0]} {int(p[1])-int(int(p[2])*1.6)} 900');time.sleep(1);shot('20-bab');cek('bab diseret dengan jari',js("[...document.querySelectorAll('.bi strong')].map(b=>b.textContent).join()")=='Bab dua,Bab satu',js("[...document.querySelectorAll('.bi strong')].map(b=>b.textContent).join()"))
+  klik('#bDone');cek('sampul muncul setelah selesai',wait("App.mode==='jadi'",20));time.sleep(1.5);shot('21-jadi');n=js('App.list().length');js("for(let i=0;i<5;i++)document.getElementById('jOk').click()");cek('ketuk lima kali tetap satu',wait("App.mode==='rak'",20) and js('App.list().length')==n)
   js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
-  js("App.open(App.list().find(a=>a.kind==='naskah'))");wait("App.mode==='baca'&&!Book.busy");klik('#rMenu');time.sleep(.3);klik('#rm-mimbar');time.sleep(.8);klik('#mPlay');time.sleep(3);shot('07-mimbar');cek('teks mimbar berjalan',js("document.getElementById('mBody').scrollTop>5"));kembali()
+  js("App.open(App.list().find(a=>a.title.startsWith('Sambutan')))");wait("App.mode==='baca'&&!Book.busy");klik('#rMenu');time.sleep(.3);klik('#rm-mimbar');time.sleep(.8);klik('#mPlay');time.sleep(3);shot('07-mimbar');cek('teks mimbar berjalan',js("document.getElementById('mBody').scrollTop>5"));kembali()
   time.sleep(.6);klik('#rMenu');time.sleep(.3);klik('#rm-bagi');wait("document.getElementById('out').open");klik('#ek-pdf');time.sleep(3);shot('08-atur');klik('#eGo');cek('PDF tersimpan',wait("document.getElementById('toast').innerText.includes('Download/Larik')",60),sh('adb shell ls -l /sdcard/Download/Larik'));time.sleep(1);shot('08-pdf')
   kembali();cek('kembali ke daftar bagikan',js("!!document.getElementById('ek-arsip')"));klik('#ek-arsip');time.sleep(4);kembali();time.sleep(.5);kembali();wait("App.mode==='rak'")
   # berkas .larik dari luar
   sh('adb shell "cat /sdcard/Download/Larik/*.larik" > hasil/kirim.larik');say('berkas larik',os.path.getsize('hasil/kirim.larik'))
   u=re.search(r'_id=(\d+)[^\n]*\.larik',sh('adb shell "content query --uri content://media/external/downloads --projection _id:_display_name"'))
-  n=js('App.list().length');js("App.list().filter(a=>a.kind==='naskah').forEach(a=>Store.del('karya',a.id));0");sh(f'adb shell am force-stop {P}');time.sleep(1)
+  n=js('App.list().length');js("App.list().filter(a=>a.title.startsWith('Sambutan')).forEach(a=>Store.del('karya',a.id));0");sh(f'adb shell am force-stop {P}');time.sleep(1)
   if u: say(sh(f'adb shell am start -a android.intent.action.VIEW -t application/octet-stream -d content://media/external/downloads/{u.group(1)} --grant-read-uri-permission -n {P}/.MainActivity')[:160])
   time.sleep(4);sambung();wait("typeof App!=='undefined'&&App.siap");time.sleep(2);cek('berkas .larik masuk ke rak',js('App.list().length')==n,js('App.list().length'),n);shot('09-kiriman')
   # impor PDF: berkas dibuat oleh aplikasi sendiri, lalu dibuka dari luar seperti dari WhatsApp
@@ -77,7 +83,7 @@ try:
   klik('#rEdit');time.sleep(.6);klik('#set-halaman-asli');time.sleep(3);kembali();cek('halaman PDF asli tergambar',wait("App.mode==='baca'&&!Book.busy&&App.list().find(a=>a.kind==='bacaan').asli",20));time.sleep(1);shot('12-asli')
   klik('#rPita');time.sleep(1);klik('#count');time.sleep(.8);shot('13-arah');js("document.getElementById('aN').value='3'");klik('#aGo');cek('lompat ke halaman 3',wait('Book.page===2&&!Book.busy',12),js('Book.page'));kembali();wait("App.mode==='rak'")
   cek('pita tersimpan',js("App.list().find(a=>a.kind==='bacaan').tanda.length")==1)
-  docx=js("(async()=>{const a=App.list().find(a=>a.kind==='naskah')||App.list()[0],b=await Share.docx(a),r=await Impor.dari(new File([b],'coba.docx'),{step(){}});return [a.title===r.judul,r.secs.length]})()");cek('Word ditulis dan dibaca ulang',bool(docx) and docx[0] is True,docx)
+  docx=js("(async()=>{const a=App.list().find(a=>a.title.startsWith('Sambutan'))||App.list()[0],b=await Share.docx(a),r=await Impor.dari(new File([b],'coba.docx'),{step(){}});return [a.title===r.judul,r.secs.length]})()");cek('Word ditulis dan dibaca ulang',bool(docx) and docx[0] is True,docx)
   for g in('jejer','punggung','daftar'): js(f"document.getElementById('gaya').click()");time.sleep(.4);js("[...document.querySelectorAll('#menu .mi')][%d].click()"%{'jejer':1,'punggung':2,'daftar':3}[g]);time.sleep(1);shot('14-'+g)
   klik('.br .dots');time.sleep(.4);js("[...document.querySelectorAll('#menu button')].find(b=>b.textContent==='Info').click()");time.sleep(1);cek('info tampil',js("document.getElementById('info').open&&document.querySelectorAll('#infB dt').length>5"));shot('15-info');kembali()
   # laci ide: teks dari aplikasi lain dan pintasan ikon
@@ -87,6 +93,7 @@ try:
   # ayat dan diary tersandi
   js("(async()=>{const a=App.list().find(a=>a.title==='Uji di Android');a.secs[0].t='Pembuka.\\n[Ayat]\\nفَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\\nMaka sesungguhnya bersama kesulitan ada kemudahan.\\n(QS Asy-Syarh: 5)\\n[/Ayat]\\nPenutup.';await Store.put('karya',await Kunci.simpan(a));App.open(a)})()");wait("App.mode==='baca'&&!Book.busy");time.sleep(1);cek('huruf Arab dari dalam APK',js("document.fonts.check('20px \"Larik Arab\"')"));shot('17-ayat');kembali();wait("App.mode==='rak'")
   D="App.list().find(a=>a.kind==='diary')"
+  js(f"App.tulis({D})");wait("App.mode==='tulis'");time.sleep(1);shot('22-diary');klik('#kePeta');time.sleep(1);cek('kalender diary',js("document.getElementById('kal').open&&document.querySelectorAll('.hr.ada').length>0"));shot('23-kalender');kembali();cek('kembali menutup kalender dulu',js("!document.getElementById('kal').open&&App.mode==='tulis'"));klik('#eDone');wait("App.mode==='baca'&&!Book.busy");kembali();wait("App.mode==='rak'")
   js(f"Gembok.buat({D},()=>0)");time.sleep(1);shot('18-kunci')
   def pin(k):
     for x in k: js(f"[...document.querySelectorAll('#lPad button')].find(b=>b.textContent==='{x}').click()");time.sleep(.05)
@@ -95,6 +102,10 @@ try:
   cek('isi diary tidak tersimpan terbuka',js(f"Store.get('karya',{D}.id).then(r=>r.secs.length===0&&!!r.isi&&{D}.secs.length===0)"))
   sh(f'adb shell am force-stop {P}');time.sleep(1);buka();time.sleep(3);sambung();wait("typeof App!=='undefined'&&App.siap");js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
   js(f"void App.open({D})");time.sleep(1);js("window.T=performance.now();0");pin('428159');cek('diary terbuka dengan PIN',wait("App.mode==='baca'",20),js("Math.round(performance.now()-T)"),'ms');wait('!Book.busy');kembali();wait("App.mode==='rak'")
+  # tulisan dari versi 0.5.0: narasi dan naskah menjadi Tulisan tanpa kehilangan isi
+  js("(async()=>{const o={sub:'',cloth:1,motif:'kursi',desain:'medali',tf:'klasik',bf:'klasik',fs:'sedang',paper:'putih',foto:null,made:1,at:1,last:0,ord:9};await Store.put('karya',{...o,id:'l1',kind:'narasi',title:'Lama satu',secs:[{id:'a',h:'Adegan',t:'Isi lama satu'}]});await Store.put('karya',{...o,id:'l2',kind:'naskah',title:'Lama dua',secs:[{id:'b',h:'Pembuka',t:'Isi lama dua'}]})})()")
+  sh(f'adb shell am force-stop {P}');time.sleep(1);buka();time.sleep(3);sambung();wait("typeof App!=='undefined'&&App.siap");cek('tulisan versi lama utuh',js("App.list().filter(a=>a.title.startsWith('Lama')&&a.kind==='tulisan').map(a=>a.secs[0].t).sort().join()")=='Isi lama dua,Isi lama satu')
+  js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
   # memori: buku 60 ribu kata
   t=js("(async()=>{const k='Pasar itu hidup sebelum matahari dan lampu kecil digantung di tiang bambu. ',t=Array(60).fill(k.repeat(8)).join('\\n'),a={...App.list().find(a=>a.kind==='buku'),id:'uji',secs:Array.from({length:10},(_,i)=>({id:'s'+i,h:'Bab '+i,t}))};const s=performance.now(),v=await Tata.view(a);return Math.round(performance.now()-s)+' ms, '+v.pages.length+' halaman, '+wordsOf(a)+' kata'})()");say('menata buku tebal:',t)
   js("Prefs.tema='lampu';Prefs.mode='gelap';Prefs.save();Prefs.apply()");time.sleep(1);shot('10-gelap')
