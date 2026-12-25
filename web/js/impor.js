@@ -3,7 +3,7 @@ class Gagal extends Error{} // pesannya aman ditampilkan apa adanya
 
 /* ---- PDF: pustaka baru dimuat saat dibutuhkan ---- */
 const Pdf=(()=>{let L=null,now=null,q=Promise.resolve();const at=new URL('pustaka/',document.baseURI).href;
-  const lib=()=>L??=import(at+'pdf.min.js').then(m=>{m.GlobalWorkerOptions.workerSrc=at+'pdf.worker.min.js';return m}).catch(e=>{L=null;throw e});
+  const lib=()=>L??=import(at+'tambal.js').then(()=>import(at+'pdf.min.js')).then(m=>{m.GlobalWorkerOptions.workerSrc=at+'pekerja.js';return m}).catch(e=>{L=null;throw e});
   async function buka(blob){const m=await lib(),t=m.getDocument({data:new Uint8Array(await blob.arrayBuffer()),wasmUrl:at,standardFontDataUrl:at,isEvalSupported:false,enableXfa:false,verbosity:0});
     try{return await t.promise}catch(e){if(e?.name==='PasswordException')throw new Gagal('PDF itu dikunci kata sandi. Buka kuncinya dulu, lalu coba lagi.');if(e?.name==='InvalidPDFException')throw new Gagal('PDF itu rusak atau tidak lengkap.');throw e}}
   // satu dokumen saja yang dibiarkan terbuka, supaya memori HP tetap lega
@@ -12,7 +12,7 @@ const Pdf=(()=>{let L=null,now=null,q=Promise.resolve();const at=new URL('pustak
   async function gambar(d,n,w,h){const c=mk(w,h),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);const g=await d.getPage(n),v=g.getViewport({scale:1}),k=Math.min(c.width/v.width,c.height/v.height);
     await g.render({canvas:c,canvasContext:x,viewport:g.getViewport({scale:k,offsetX:(c.width-v.width*k)/2,offsetY:(c.height-v.height*k)/2})}).promise;g.cleanup();return c}
   // halaman asli digambar bergiliran; warna kertas pilihan pembaca tetap berlaku
-  function halaman(a,p,w,masih){const r=q.catch(()=>{}).then(async()=>{if(masih&&!masih())return mk(4,4);const h=Math.round(w*hOf(a));let c;try{c=await gambar(await doc(a.berkas),p.asli,w,h)}catch(e){console.error(e);c=mk(w,h);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#667';x.font=fontCss('bersih',w*.04);x.textAlign='center';x.fillText('Halaman ini tidak bisa digambar',w/2,h/2)}
+  function halaman(a,p,w,masih){const r=q.catch(()=>{}).then(async()=>{if(masih&&!masih())return mk(4,4);const h=Math.round(w*hOf(a));let c,tm;try{c=await Promise.race([doc(a.berkas).then(d=>gambar(d,p.asli,w,h)),new Promise((_,no)=>tm=setTimeout(()=>no(Error('terlalu lama')),2e4))])}catch(e){console.error(e);c=mk(w,h);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#667';x.font=fontCss('bersih',w*.04);x.textAlign='center';x.fillText('Halaman ini tidak bisa digambar',w/2,h/2)}finally{clearTimeout(tm)}
       const x=c.getContext('2d'),[bg]=paperOf(a);if(a.paper==='malam'){x.globalCompositeOperation='difference';x.fillStyle='#fff';x.fillRect(0,0,w,h);x.globalCompositeOperation='lighten';x.fillStyle=bg;x.fillRect(0,0,w,h)}else if(a.paper&&a.paper!=='putih'){x.globalCompositeOperation='multiply';x.fillStyle=bg;x.fillRect(0,0,w,h)}x.globalCompositeOperation='source-over';if(p.pita&&!a.bersih)pita(x,w);return c});q=r;return r}
   return{buka,gambar,halaman,tutup}})();
 
@@ -30,27 +30,32 @@ const Impor=(()=>{
     if(S.length>1&&!S[0].h)S[0].h='Awal';return S.map(s=>({...s,t:s.t.join('\n')}))}
 
   /* ---- PDF: potongan huruf disatukan jadi baris, baris jadi paragraf ---- */
-  async function barisDari(g){const{items}=await g.getTextContent(),out=[];let l=null;for(const i of items){if(!i.str&&!i.hasEOL)continue;const[a,b,,,x,y]=i.transform;if(Math.abs(b)>Math.abs(a)*.2)continue;const h=Math.hypot(a,b)||i.height||10;
+  async function barisDari(g){const{items}=await g.getTextContent(),out=[];let l=null;for(const i of items){if(!i.str&&!i.hasEOL)continue;const[a,b,c,e,x,y]=i.transform;if(Math.abs(b)>Math.abs(a)*.2)continue;const h=Math.hypot(c,e)||i.height||10;
       if(i.str){if(l&&Math.abs(l.y-y)<l.h*.55&&x>l.x1-l.h*3){if(x-l.x1>h*.14&&!/\s$/.test(l.t)&&!/^\s/.test(i.str))l.t+=' ';l.t+=i.str;l.x1=Math.max(l.x1,x+i.width);l.x0=Math.min(l.x0,x);if(i.str.trim().length>1)l.h=Math.max(l.h,h)}else{l={t:i.str,x0:x,x1:x+i.width,y,h};out.push(l)}}}
     return out.map(l=>({...l,t:bersih(l.t)})).filter(l=>l.t)}
   const tengah=v=>{v=[...v].sort((a,b)=>a-b);return v[v.length>>1]||0};
-  function paragraf(H){ // H: baris tiap halaman
+  // judul dari daftar isi PDF dicocokkan dengan barisnya di halaman, berurutan dari atas ke bawah
+  const rapat=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  function cocok(H,O){let pg=-1,c=0;for(const o of O){if(o.pg!==pg){pg=o.pg;c=0}const L=H[pg];if(!L)continue;const k=rapat(o.h);let at=-1,n=1;for(let i=c;i<L.length&&at<0;i++){let g='';for(let j=i;j<Math.min(L.length,i+4);j++){g+=rapat(L[j].t);if(g===k||g.length>4&&k.length>g.length&&k.endsWith(g)&&/^(bab|bagian|chapter|part|\d)/.test(k)&&j===i){at=i;n=j-i+1;break}if(!k.startsWith(g))break}}
+      if(at<0){const q=L[c]||L.at(-1)||{x0:0,x1:0,y:0,h:10};L.splice(c,0,{...q,t:o.h,judul:1});c++}else{L.splice(at,n,{...L[at],t:o.h,judul:1});c=at+1}}}
+  function paragraf(H,O){ // H: baris tiap halaman
     const kunci=t=>t.replace(/\d+/g,'#').toLowerCase(),F=new Map;for(const p of H)for(const k of new Set([...p.slice(0,2),...p.slice(-2)].map(l=>kunci(l.t))))F.set(k,(F.get(k)||0)+1);const ulang=Math.max(3,H.length*.3);
     // kepala dan kaki halaman yang berulang serta nomor halaman dibuang
     H=H.map(p=>p.filter((l,i)=>!((i<2||i>=p.length-2)&&(F.get(kunci(l.t))>=ulang&&l.t.length<120||/^[-–—\s]*(\d{1,4}|[ivxlc]{1,6})[-–—\s]*$/i.test(l.t)))));
-    const N=new Map;for(const p of H)for(const l of p){const h=Math.round(l.h*2)/2;N.set(h,(N.get(h)||0)+l.t.length)}const badan=[...N].sort((a,b)=>b[1]-a[1])[0]?.[0]||10;
-    const besar=[...N.keys()].filter(h=>h>=badan*1.22).sort((a,b)=>b-a),lv=l=>{const h=Math.round(l.h*2)/2;if(h<badan*1.22||l.t.length>140||!/\p{L}/u.test(l.t))return 0;const k=besar.findIndex(b=>Math.abs(b-h)<=.5);return Math.min(3,1+Math.max(0,k))};
+    if(O)cocok(H,O);const N=new Map;for(const p of H)for(const l of p){if(l.judul)continue;const h=Math.round(l.h*2)/2;N.set(h,(N.get(h)||0)+l.t.length)}const badan=[...N].sort((a,b)=>b[1]-a[1])[0]?.[0]||10;
+    // huruf besar pembuka paragraf disatukan lagi dengan katanya
+    H=H.map(p=>{const o=[];for(let i=0;i<p.length;i++){const l=p[i],q=p[i+1];if(/^\p{Lu}$/u.test(l.t)&&l.h>badan*1.7&&q&&/^[\p{Ll}\s]/u.test(q.t)){N.set(Math.round(l.h*2)/2,(N.get(Math.round(l.h*2)/2)||1)-1);p[i+1]={...q,t:l.t+q.t};continue}o.push(l)}return o});
+    const besar=[...N.keys()].filter(h=>N.get(h)>0).filter(h=>h>=badan*1.22).sort((a,b)=>b-a),lv=l=>{if(l.judul)return 1;const h=Math.round(l.h*2)/2;if(h<badan*1.22||l.t.length>140||!/\p{L}/u.test(l.t))return 0;const k=besar.findIndex(b=>Math.abs(b-h)<=.5);return Math.min(3,1+Math.max(0,k))+(O?1:0)};
     const sela=[];for(const p of H)p.forEach((l,i)=>{const q=p[i-1];if(q&&q.y>l.y&&Math.abs(l.h-badan)<1)sela.push(q.y-l.y)});const m=tengah(sela)||badan*1.3,B=[];let cur=null,prev=null;
     H.forEach((p,pg)=>{const kiri=tengah(p.map(l=>l.x0)),kanan=Math.max(...p.map(l=>l.x1),0),lebar=Math.max(1,kanan-kiri);
       p.forEach((l,i)=>{const v=lv(l),akhir=prev&&/[.!?:;”"»)\]]$/.test(prev.t),butir=/^([•●▪◦‣–-]|\d{1,3}[.)]|[a-z][.)])\s/.test(l.t),dy=i&&prev?prev.y-l.y:0;
-        let pecah=!cur||v!==(cur.lv||0)||butir;if(!pecah&&!v){pecah=i?dy>m*1.4||l.x0-prev.x0>l.h*.9&&(akhir||prev.x0<=kiri+2)||prev.x1<prev.R-prev.L*.16&&akhir:akhir&&(l.x0-kiri>l.h*.9||prev.x1<prev.R-prev.L*.16)}else if(!pecah&&v)pecah=!i||dy>l.h*2.4;
+        let pecah=!cur||v!==(cur.lv||0)||butir||l.judul||prev?.judul;if(!pecah&&!v){pecah=i?dy>m*1.4||l.x0-prev.x0>l.h*.9&&(akhir||prev.x0<=kiri+2)||prev.x1<prev.R-prev.L*.16&&akhir:akhir&&(l.x0-kiri>l.h*.9||prev.x1<prev.R-prev.L*.16)}else if(!pecah&&v)pecah=!i||dy>l.h*2.4;
         if(pecah){cur={t:l.t,lv:v,pg};B.push(cur)}else{const u=cur.t.match(/(\p{L}+)-$/u);if(u&&/^\p{Ll}/u.test(l.t))cur.t=l.t.toLowerCase().startsWith(u[1].toLowerCase())?cur.t+l.t:cur.t.slice(0,-1)+l.t;else cur.t+=' '+l.t}
         prev={...l,R:kanan,L:lebar}})});return B}
   async function isi(d){let o;try{o=await d.getOutline()}catch{}const R=[];if(!o)return R;for(const n of o.slice(0,300)){try{let t=n.dest;if(typeof t==='string')t=await d.getDestination(t);if(!t)continue;const pg=typeof t[0]==='number'?t[0]:await d.getPageIndex(t[0]);const h=bersih(n.title||'');if(h)R.push({h,pg})}catch{}}return R.sort((a,b)=>a.pg-b.pg)}
   async function dariPdf(f,job){const d=await Pdf.buka(f);try{const n=d.numPages,H=[];let huruf=0;for(let i=1;i<=n;i++){if(job.stop)throw new Gagal('');job.step(i,n,'Membaca halaman');const g=await d.getPage(i),b=await barisDari(g);huruf+=b.reduce((s,l)=>s+l.t.length,0);H.push(b);g.cleanup()}
       const O=await isi(d),v=(await d.getPage(1)).getViewport({scale:1}),rasio=clamp(v.height/v.width,.42,1.9),teks=huruf>n*25;let secs;
-      if(teks){const B=paragraf(H);if(O.length>1){const rapat=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');for(const b of B)if(b.lv)b.lv=Math.min(6,b.lv+1);
-            for(const o of O){const k=rapat(o.h),b=B.find(b=>b.pg===o.pg&&b.t.length<200&&!b.o&&(rapat(b.t).startsWith(k)||k.length>5&&k.endsWith(rapat(b.t))&&rapat(b.t).length>4));if(b){b.lv=1;b.t=o.h;b.o=1}else{const i=B.findIndex(b=>b.pg>=o.pg);B.splice(i<0?B.length:i,0,{t:o.h,lv:1,pg:o.pg,o:1})}}}
+      if(teks){const B=paragraf(H,O.length>1?O:null);
         for(const b of B)b.t=esc(b.t);secs=susun(B)}
       if(!secs?.length)secs=O.length?O.map(o=>({id:uid(),h:o.h,t:'',pg:o.pg,hl:[]})):[{id:uid(),h:'',t:'',pg:0,hl:[]}];
       job.step(n,n,'Membuat sampul dari halaman');const c=await Pdf.gambar(d,1,900,900*rasio),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));let judul='';try{judul=bersih((await d.getMetadata()).info?.Title||'')}catch{}

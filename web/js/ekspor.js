@@ -21,6 +21,8 @@ const Share=(()=>{const $=i=>document.getElementById(i),dlg=$('out');
     return{v,cm,lebar,L,P,two}}
   const muka=async(p,v,w)=>{if(p==='c')return coverCanvas(v,w);if(p==='k'){const c=mk(w,w*hOf(v));drawBack(c.getContext('2d'),w,v);return c}return pageCanvas(p,v,w)};
   const WIN={'“':147,'”':148,'‘':145,'’':146,'–':150,'—':151,'…':133,'•':149,'€':128,'™':153},okt=t=>[...t].map(c=>{const k=WIN[c]||c.charCodeAt(0);return k>255?'?':k<32?' ':k>126||c==='('||c===')'||c==='\\'?'\\'+k.toString(8).padStart(3,'0'):c}).join('');
+  // lebar huruf Helvetica per 1000, supaya teks tak terlihat pas menutupi huruf yang tergambar saat dipilih
+  const HL='278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number),lebarH=t=>[...t].reduce((n,c)=>n+(HL[c.charCodeAt(0)-32]||556),0)/1000;
   const utf16=t=>'<FEFF'+[...Array(t.length)].map((_,i)=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('')+'>';
   async function pdf(a,o,step=()=>{},job={}){o={...AWAL,...o};const{v,cm,lebar,L,two}=await tata(a,o),[dpi,q]=DPI[o.mutu]||DPI.standar,W=Math.round(cm[0]/2.54*dpi),w=cm[0]*28.3465,h=cm[1]*28.3465,E=new TextEncoder,off=[];
     // potongan besar langsung dijadikan Blob, supaya buku tebal tidak menumpuk di memori
@@ -28,7 +30,7 @@ const Share=(()=>{const $=i=>document.getElementById(i),dlg=$('out');
     put('%PDF-1.5\n%\u00e2\u00e3\n');let id=4;const kids=[],letak=new Map;obj(3,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>');
     for(const[i,s]of L.entries()){if(job.stop)return null;step(i+1,L.length);const hal=id++,isi=id++,im=[];let c='';
       for(const[k,p]of s.entries()){if(!p)continue;const x0=k*w,u=await muka(p,v,W),d=await jpg(u,q),g=id++;im.push(g);obj(g,`<</Type/XObject/Subtype/Image/Width ${u.width}/Height ${u.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>stream\n`,d,'\nendstream');u.width=u.height=0;c+=`q ${F(w)} 0 0 ${F(h)} ${F(x0)} 0 cm /I${g} Do Q\n`;
-        if(p.it){letak.set(p,hal);const z=w/lebar;c+='BT 3 Tr\n';for(const t of p.it)if(t.k==='t')for(const r of t.r)c+=`/F ${F((+r.f.match(/([\d.]+)px/)?.[1]||40)*z)} Tf 1 0 0 1 ${F(x0+(t.x+r.x)*z)} ${F(h-t.y*z)} Tm (${okt(r.t)} ) Tj\n`;c+='ET\n'}}
+        if(p.it){letak.set(p,hal);const z=w/lebar;c+='BT 3 Tr\n';for(const t of p.it)if(t.k==='t')for(const r of t.r){const s=+r.f.match(/([\d.]+)px/)?.[1]||40;c+=`/F ${F(s*z)} Tf ${F(r.w?clamp(r.w/(lebarH(r.t)*s||1),.4,2)*100:100)} Tz 1 0 0 1 ${F(x0+(t.x+r.x)*z)} ${F(h-t.y*z)} Tm (${okt(r.t)} ) Tj\n`}c+='ET\n'}}
       kids.push(hal);obj(hal,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${F(two?w*2:w)} ${F(h)}]/Contents ${isi} 0 R/Resources<</Font<</F 3 0 R>>/XObject<<${im.map(g=>`/I${g} ${g} 0 R`).join('')}>>>>>>`);obj(isi,`<</Length ${E.encode(c).length}>>stream\n${c}\nendstream`)}
     // daftar bab muncul di menu samping aplikasi pembaca PDF
     const B=v.secs.map((s,i)=>[judulSec(v,s,i),letak.get(v.pages[v.mulai[i]])]).filter(b=>b[0]&&b[1]);let out='';if(B.length>1){const r=id++,f=id;id+=B.length;obj(r,`<</Type/Outlines/Count ${B.length}/First ${f} 0 R/Last ${f+B.length-1} 0 R>>`);B.forEach(([t,g],i)=>obj(f+i,`<</Title ${utf16(t)}/Parent ${r} 0 R/Dest[${g} 0 R/Fit]${i?`/Prev ${f+i-1} 0 R`:''}${i<B.length-1?`/Next ${f+i+1} 0 R`:''}>>`));out=`/Outlines ${r} 0 R`}
@@ -94,7 +96,7 @@ const Share=(()=>{const $=i=>document.getElementById(i),dlg=$('out');
       mutu:['Mutu',()=>[seg('Ketajaman','mutu',{ringan:'Ringan',standar:'Standar',tajam:'Tajam'}),el('p',{className:'note'},'Ringan cocok untuk dikirim lewat chat. Tajam untuk dicetak.')]]};
     function gambarTab(){tabs.replaceChildren(...Object.entries(T).map(([k,[t]])=>{const b=el('button',{role:'tab',id:'eT-'+k,onclick:()=>{tab=k;gambarTab()}},t);b.setAttribute('aria-selected',k===tab);return b}));isi.replaceChildren(...T[tab][1]())}
     go.onclick=async()=>{if(job)return;const j=job={};putar++;go.disabled=true;x.hidden=false;try{const b=await pdf(a,o,(i,n)=>go.textContent=`Menyiapkan ${i} dari ${n}`,j);if(b){go.textContent='Menyimpan';await send(safe(a.title)+'.pdf',b,'PDF disimpan')}}catch(e){console.error(e);App.toast('PDF belum berhasil dibuat. Coba mutu yang lebih ringan.')}finally{if(job===j)job=null;go.disabled=false;go.textContent='Simpan PDF';x.hidden=true}};
-    x.onclick=()=>{if(job)job.stop=true};$('oB').replaceChildren(prev,ket,tabs,isi,go,x);gambarTab();lihat()}
+    x.onclick=()=>{if(job)job.stop=true};$('oB').replaceChildren(prev,ket,tabs,isi,el('div',{className:'aksi'},x,go));gambarTab();lihat()}
   dlg.addEventListener('close',()=>{putar++;if(job)job.stop=true;cur=hal=null;$('oB').replaceChildren()});
   return{pack,plain,pdf,docx,gambar,send,read,back(){if($('oX').hidden||job)return false;awal();return true},open(a,h){cur=a;hal=h||null;tab='kertas';awal();dlg.showModal()}}
 })();
