@@ -9,10 +9,12 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.util.Log;
 import android.view.ViewGroup;
@@ -61,7 +63,9 @@ public class MainActivity extends ComponentActivity {
     private ValueCallback<Uri[]> waiting;
     private Insets bars = Insets.NONE;
 
-    /** Berkas .larik yang dikirim aplikasi lain, diambil sekali oleh halaman web. */
+    private static final String DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+    /** Berkas .larik, PDF, atau Word yang dikirim aplikasi lain, diambil sekali oleh halaman web. */
     private volatile Uri berkas;
     private volatile boolean ada;
 
@@ -157,10 +161,15 @@ public class MainActivity extends ComponentActivity {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (waiting != null) waiting.onReceiveValue(null);
                 waiting = cb;
-                boolean doc = false;
-                for (String t : p.getAcceptTypes()) if (t.contains("larik")) doc = true;
+                boolean doc = false, baca = false;
+                for (String t : p.getAcceptTypes()) {
+                    if (t.contains("larik")) doc = true;
+                    if (t.contains("pdf")) baca = true;
+                }
                 try {
                     if (doc) dokumen.launch(new String[]{"*/*"});
+                    // octet-stream ikut, karena sebagian pengelola berkas tidak mengenali jenis Word
+                    else if (baca) dokumen.launch(new String[]{"application/pdf", DOCX, "text/plain", "application/octet-stream"});
                     else foto.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
                 } catch (RuntimeException e) { deliver(null); }
                 return true;
@@ -209,6 +218,17 @@ public class MainActivity extends ComponentActivity {
         @JavascriptInterface
         public synchronized boolean incoming() { boolean a = ada; ada = false; return a; }
 
+        /** Nama berkas kiriman, dipakai sebagai judul bila berkasnya tidak punya judul. */
+        @JavascriptInterface
+        public String incomingName() {
+            Uri u = berkas;
+            if (u == null) return "";
+            try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                String n = c != null && c.moveToFirst() ? c.getString(0) : null;
+                return n == null ? "" : n;
+            } catch (RuntimeException e) { return ""; }
+        }
+
         /** Ikon bilah status dan warna latar mengikuti layar yang sedang tampil. */
         @JavascriptInterface
         public void bar(boolean light, String color) {
@@ -244,7 +264,7 @@ public class MainActivity extends ComponentActivity {
         @JavascriptInterface
         public synchronized boolean fileBegin(String name, String type) {
             close();
-            mime = "application/pdf".equals(type) || "image/png".equals(type) ? type : "application/octet-stream";
+            mime = "application/pdf".equals(type) || "image/png".equals(type) || DOCX.equals(type) ? type : "application/octet-stream";
             File dir = new File(getCacheDir(), "bagikan");
             if (!dir.isDirectory() && !dir.mkdirs()) return false;
             File[] old = dir.listFiles();

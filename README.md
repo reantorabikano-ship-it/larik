@@ -11,7 +11,9 @@ Aplikasi menulis yang memperlakukan setiap tulisan sebagai benda: punya sampul, 
 | Diary | Catatan harian | Satu halaman per hari, cuaca hati, foto, kunci PIN |
 | Buku | Tulisan panjang | Bab, daftar isi otomatis, menjilid tulisan lain dari rak |
 
-Semuanya punya sampul yang bisa diatur, riwayat Urungkan, simpan otomatis, ekspor PDF, dan cadangan satu berkas.
+Di luar itu ada **Bacaan**: PDF, Word (.docx), atau teks yang diimpor untuk dibaca. PDF bisa dibaca sebagai teks yang ditata ulang atau sebagai halaman aslinya. Salinannya bisa dijadikan Buku untuk disunting.
+
+Semuanya punya sampul yang bisa diatur, riwayat Urungkan, simpan otomatis, pita penanda, pencarian, ekspor PDF, Word, dan gambar, serta cadangan satu berkas.
 
 ## Memasang di HP
 
@@ -39,11 +41,15 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 |---|---|
 | `app/` | Pembungkus Android yang memuat `web/` dari dalam APK |
 | `web/index.html`, `web/app.css` | Kerangka layar, empat tema, terang dan gelap |
-| `web/js/store.js` | Penyimpanan IndexedDB: tulisan, foto, dan sampul jadi |
+| `web/js/store.js` | Penyimpanan IndexedDB: tulisan, foto, sampul jadi, dan PDF asli |
 | `web/js/draw.js` | Jenis tulisan, pertanyaan pemancing, sampul, dan penata halaman |
 | `web/js/book.js` | Mesin buku 3D (WebGL2) |
 | `web/js/editor.js` | Meja tulis |
-| `web/js/baca.js` | Baca menggulir, mode mimbar, PDF, dan berkas `.larik` |
+| `web/js/baca.js` | Baca menggulir dan mode mimbar |
+| `web/js/arah.js` | Menuju bab, halaman, penanda, pencarian, dan lembar Info |
+| `web/js/ekspor.js` | Ekspor PDF, Word, gambar, teks, dan berkas `.larik` |
+| `web/js/impor.js` | Membaca PDF, Word, dan teks |
+| `web/pustaka/` | pdf.js 6.2.108 (Apache 2.0) beserta huruf cadangannya, dimuat hanya saat membuka PDF |
 | `web/js/app.js` | Rak, pembuatan sampul, menu, kunci PIN, cadangan |
 | `web/js/ui.js` | Pilihan bersegmen, seret untuk mengurutkan, pemilih warna |
 | `web/js/contoh.js` | Contoh tulisan untuk pengguna baru |
@@ -61,6 +67,9 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 - Tulisan hanya ada di perangkat. Menghapus data aplikasi ikut menghapusnya, jadi buat cadangan dari Pengaturan.
 - PIN diary mencegah orang yang meminjam HP membukanya. Isinya tidak dienkripsi, termasuk di dalam berkas cadangan.
 
-Huruf memakai SIL Open Font License, rinciannya di `fonts/LISENSI.txt`.
+- Tempat baca dan pita disimpan sebagai alamat bagian dan kata, bukan nomor halaman, jadi tetap benar saat huruf atau ukuran diganti.
+- PDF di atas 20 MB tidak ikut di berkas cadangan. Teksnya tetap ikut.
+
+Huruf memakai SIL Open Font License, rinciannya di `fonts/LISENSI.txt`. Lisensi pustaka PDF ada di `web/pustaka/LISENSI-pdfjs.txt`.
 
 `signing/uji.p12` hanya kunci uji coba. Jangan jadikan repositori ini publik selama kunci itu masih ada, dan pakai kunci baru di GitHub Secrets sebelum masuk Play Store.

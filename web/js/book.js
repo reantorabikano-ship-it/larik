@@ -56,7 +56,7 @@ const Book=(()=>{
   const texW=()=>Math.round(clamp(V.S*PW*V.dpr,420,1280));
   function need(i){const k=key(i);let e=tx.get(k);if(e)return e.wait;
     e={t:null};tx.set(k,e);const a=al,w=texW();
-    e.wait=(k==='c'?coverCanvas(a,w):k==='k'?(async()=>{const c=mk(w,w*hOf(a));drawBack(c.getContext('2d'),w,a);return c})():k==='e'?(async()=>{const c=mk(w,w*hOf(a));drawEnd(c.getContext('2d'),w,a);return c})():pageCanvas(al.pages[i],a,w,{clean:!!reel}))
+    e.wait=(k==='c'?coverCanvas(a,w):k==='k'?(async()=>{const c=mk(w,w*hOf(a));drawBack(c.getContext('2d'),w,a);return c})():k==='e'?(async()=>{const c=mk(w,w*hOf(a));drawEnd(c.getContext('2d'),w,a);return c})():pageCanvas(al.pages[i],a,w,{masih:()=>tx.get(k)===e}))
       .then(c=>new Promise(r=>{if(tx.get(k)!==e)return r();e.c=c;e.r=r;pend.add(e);if(!reel&&(anims.size||g?.m))dirty();else put(e)}));return e.wait}
   // Mengirim gambar ke kartu grafis bisa memakan satu bingkai penuh. Selama ada yang bergerak, ditunda sampai tenang, kecuali halamannya sudah terlihat.
   const pend=new Set,put=e=>{if(!e.c)return;pend.delete(e);const c=e.c;e.c=null;e.t=upload(c);e.r();dirty()};
@@ -217,8 +217,10 @@ const Book=(()=>{
     on=false;busy=false;lid=grid=face=null;cv.classList.remove('on')}
   function refresh(at,keep){flush();PW=1/hOf(al);size();s=clamp((at+1)>>1,0,S());side=at%2&&!V.two?'L':'R';leaves=[];camBy=null;shift=0;if(!keep||!face){lid=rear=face=null;cam=rest()}else cam=face==='c'?PW/2:-PW/2;change();return Promise.all([need(2*s),need(2*s-1),...(face?[need(face)]:[])]).then(prep)}
 
+  // gambar ulang satu halaman di tempat, misalnya saat pita dipasang
+  function ulang(i){const k=key(i),e=tx.get(k);if(!e||typeof i!=='number')return;pageCanvas(al.pages[i],al,texW()).then(c=>{if(tx.get(k)!==e)return;pend.delete(e);e.c=null;const o=e.t;e.t=upload(c);if(o)gl.deleteTexture(o);dirty()}).catch(()=>{})}
   const warm=()=>{if(!gl)try{init();gl.drawElements(gl.TRIANGLES,3,gl.UNSIGNED_SHORT,0)}catch(e){gl=null}};
-  return{warm,open,close,go,jump,refresh,buzz,show:v=>{on=v;cv.classList.toggle('on',v);dirty()},onchange:f=>change=f,can,get busy(){return busy||air()||panning>0},still,
+  return{warm,ulang,open,close,go,jump,refresh,buzz,show:v=>{on=v;cv.classList.toggle('on',v);dirty()},onchange:f=>change=f,can,get busy(){return busy||air()||panning>0},still,
     get page(){return clamp(V.two?(2*s<n()?2*s:2*s-1):side==='R'?2*s:2*s-1,0,n()-1)},
     // halaman di bawah jari: nomor, posisi dalam satuan lebar halaman, dan letaknya di layar
     at(X,Y){if(face||air()||busy||panning||!al)return null;const w=V.S*PW,wx=(X-V.w/2)/V.S+cam,R=wx>0,i=R?2*s:2*s-1,left=V.w/2+((R?0:-PW)-cam)*V.S,top=V.cy-V.S/2,u=(X-left)/w,v=(Y-top)/w;return i<0||i>=n()||u<0||u>1||v<0||v>hOf(al)?null:{i,u,v,left,top,w}},
