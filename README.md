@@ -70,6 +70,14 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 - Tempat baca dan pita disimpan sebagai alamat bagian dan kata, bukan nomor halaman, jadi tetap benar saat huruf atau ukuran diganti.
 - PDF di atas 20 MB tidak ikut di berkas cadangan. Teksnya tetap ikut.
 
-Huruf memakai SIL Open Font License, rinciannya di `fonts/LISENSI.txt`. Lisensi pustaka PDF ada di `web/pustaka/LISENSI-pdfjs.txt`.
+Huruf memakai SIL Open Font License, rinciannya di `web/fonts/LISENSI.txt`. Lisensi pustaka PDF ada di `web/pustaka/LISENSI-pdfjs.txt`.
 
-`signing/uji.p12` hanya kunci uji coba. Jangan jadikan repositori ini publik selama kunci itu masih ada, dan pakai kunci baru di GitHub Secrets sebelum masuk Play Store.
+APK resmi ditandatangani dengan kunci di GitHub Secrets (`LARIK_KUNCI` berisi PKCS12 dalam base64, `LARIK_KUNCI_SANDI` berisi sandinya). Build di komputer sendiri memakai kunci debug.
+
+## Ikut mengembangkan
+
+Laporan masalah, usulan, dan pull request diterima. Panduannya ada di [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lisensi
+
+Larik dibuat oleh Mawlaya dan dibagikan dengan [lisensi MIT](LICENSE). Huruf dan pustaka PDF di dalamnya memakai lisensinya masing-masing.

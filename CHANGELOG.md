@@ -1,18 +1,15 @@
-Larik sekarang juga tempat membaca, dan buku tebal jauh lebih mudah dijelajahi.
+Larik kini open source dengan lisensi MIT, dan memakai kunci penanda tangan baru.
 
-**Membaca**
-- Impor PDF, Word (.docx), dan teks. Pilih teks yang nyaman dengan huruf dan kertas yang bisa diatur, atau halaman asli seperti PDF-nya
-- Ketuk nomor halaman untuk menuju bab, halaman, penanda, atau mencari kata di dalam tulisan. Daftar isi di dalam buku juga bisa diketuk
-- Menggeser penunjuk halaman menampilkan nama bab, dan sesudah lompat jauh ada tombol kembali ke halaman semula
-- Pita penanda. Tempat terakhir membaca diingat sendiri, juga setelah huruf atau ukurannya diganti
+**Kalau sudah memasang versi lama, baca ini dulu.** Versi ini tidak bisa dipasang langsung di atasnya, dan menghapus aplikasi ikut menghapus tulisan.
 
-**Rak dan sampul**
-- Empat gaya rak: sorotan, sampul berjejer, punggung buku, dan daftar
-- Judul di sampul bisa disembunyikan, dan foto bisa ditampilkan utuh
-- Info tiap tulisan: jenis, tanggal dibuat, terakhir diedit, jumlah kata, halaman, dan lama membaca
+1. Di versi lama, buka Pengaturan, Cadangan, lalu Cadangkan semua. Pastikan berkas `.larik` ada di folder Download/Larik.
+2. Hapus Larik, lalu pasang versi ini.
+3. Buka Pengaturan, Cadangan, lalu Buka berkas .larik.
 
-**Ekspor**
-- PDF bisa diatur: ukuran kertas, huruf, tepi, susunan dua halaman, isi, rentang atau bab tertentu, dan mutu. Teksnya bisa dicari dan disalin
-- Ekspor Word, serta gambar untuk status, unggahan, atau satu halaman
+Ini hanya perlu dilakukan sekali. PDF di atas 20 MB tidak ikut di cadangan, jadi simpan berkas aslinya.
 
-Pasang di atas versi lama tanpa menghapusnya, supaya tulisan yang sudah dibuat tetap ada.
+**Baru sejak 0.3.0**
+- Impor PDF, Word, dan teks untuk dibaca
+- Menuju bab atau halaman dengan cepat, pencarian, dan pita penanda
+- Empat gaya rak, judul sampul yang bisa disembunyikan, dan info tiap tulisan
+- Ekspor PDF yang bisa diatur, serta ekspor Word dan gambar

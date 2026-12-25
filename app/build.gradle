@@ -10,10 +10,10 @@ android {
         versionCode larikCode.toInteger()
     }
     signingConfigs {
-        // Kunci uji coba. Ganti dengan kunci rahasia sebelum masuk Play Store.
-        uji { storeFile rootProject.file('signing/uji.p12'); storeType 'PKCS12'; storePassword 'larik-uji'; keyAlias 'larik'; keyPassword 'larik-uji' }
+        // Kunci resmi hanya ada di GitHub Secrets. Tanpa kunci itu, build memakai kunci debug di komputer masing-masing.
+        if (System.getenv('LARIK_KUNCI_FILE')) resmi { storeFile file(System.getenv('LARIK_KUNCI_FILE')); storeType 'PKCS12'; storePassword System.getenv('LARIK_KUNCI_SANDI'); keyAlias 'larik'; keyPassword System.getenv('LARIK_KUNCI_SANDI') }
     }
-    buildTypes { release { signingConfig signingConfigs.uji; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro' } }
+    buildTypes { release { signingConfig signingConfigs.findByName('resmi') ?: signingConfigs.debug; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets { main { assets.srcDirs = ['../web'] } }
     lint { checkReleaseBuilds false }

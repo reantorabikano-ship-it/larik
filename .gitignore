@@ -3,3 +3,6 @@ build/
 local.properties
 .DS_Store
 *.log
+*.p12
+*.jks
+__pycache__/

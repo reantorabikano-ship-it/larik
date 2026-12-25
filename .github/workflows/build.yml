@@ -22,7 +22,11 @@ jobs:
           if grep -nE "(src|href)=\"https?://|url\(https?://" web/index.html web/app.css; then echo "Ada berkas yang diambil dari internet"; exit 1; fi
           V=$(sed -n 's/^larikVersion=//p' gradle.properties); grep -q "VER='$V'" web/js/app.js; grep -q "larik-$V'" web/sw.js
       - name: Bangun APK
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        env: { KUNCI: '${{ secrets.LARIK_KUNCI }}', LARIK_KUNCI_SANDI: '${{ secrets.LARIK_KUNCI_SANDI }}' }
+        run: |
+          if [ -z "$KUNCI" ] || [ -z "$LARIK_KUNCI_SANDI" ]; then echo "LARIK_KUNCI dan LARIK_KUNCI_SANDI belum diisi di Secrets"; exit 1; fi
+          export LARIK_KUNCI_FILE="$RUNNER_TEMP/kunci.p12"; printf %s "$KUNCI" | base64 -d > "$LARIK_KUNCI_FILE"; unset KUNCI
+          gradle :app:assembleRelease --no-daemon --stacktrace; rm -f "$LARIK_KUNCI_FILE"
       - name: Rilis bila versinya baru
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
