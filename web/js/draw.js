@@ -17,6 +17,10 @@ const ukuranDi=a=>a.rupa==='klip'?[14.8,20]:KIND[a.kind].size; // naskah dari ve
 // tinggi dibanding lebar. ukur: ukuran kertas saat ekspor; rasio: bentuk halaman PDF asli
 const hOf=a=>a.ukur?a.ukur[1]/a.ukur[0]:a.rasio&&(a.asli||a.rasio>=1)?a.rasio:ukuranDi(a)[1]/ukuranDi(a)[0];
 const GAMBAR=/^\[\[gambar:([a-z0-9]+):([\d.]+)\]\]$/i;
+// foto yang berurutan tampil berdua sebaris. Bila jumlahnya ganjil, foto pertama mendapat satu baris penuh
+const jajar=F=>{const o=[];for(let i=0;i<F.length;){const n=i===0&&F.length%2?1:2;o.push(F.slice(i,i+n));i+=n}return o};
+// susunan isi dengan foto berurutan yang sudah dikumpulkan: {foto:[[id,perbandingan],…]}
+const susunFoto=t=>susunan(t).reduce((o,s)=>{const g=typeof s==='string'&&s.match(GAMBAR);if(!g)o.push(s);else{const f=[g[1],clamp(+g[2]||1,.2,5)],l=o.at(-1);if(l?.foto)l.foto.push(f);else o.push({foto:[f]})}return o},[]);
 const berkunci=a=>!!(a.pin||a.kunci); // diary yang dikunci
 const fotoDi=a=>[a.foto,...(a.titip||[]),...a.secs.flatMap(s=>[s.foto?.id,...((s.t||'').includes('[[gambar:')?[...s.t.matchAll(/\[\[gambar:([a-z0-9]+):/gi)].map(m=>m[1]):[])])].filter(Boolean);
 const NOTITLE='Tanpa judul';
@@ -173,7 +177,8 @@ const Tata=(()=>{
       const teks=[...b.urut.map(l=>[l,ARAB.test(l)]),...(b.sumber?[[b.sumber,'s']]:[])];let pernah=false,artiAda=false;
       for(const[l,j]of teks){if(j===true){arab(l,w0,pad);pernah=true}else if(j==='s'){y+=fs*.4;text(l,{w0,pad:pad*2,x:pad,font:'bersih',fs:fs*.72,wt:600,lh:1.4,c:'ac'})}else{if(pernah&&!artiAda)y+=fs*.25;artiAda=true;const k=b.arab.length?.94:1.04;text(l,{w0,pad:pad*2,x:pad,fs:fs*k,it:!b.arab.length,lh:1.5,gap:fs*.2})}w0+=jumlah(l)}
       y+=pad*.75;if(muat)y=Math.max(y,awal+H0);for(let k=k0;k<pages.length;k++){const a0=k===k0?awal:top-pad*.6,b0=k===pages.length-1?y:bot+pad*.3;pages[k].it.push({k:'b',x:MX,y:a0,w:TW,h:b0-a0,r:fs*.42})}y+=fs*.55};
-    const body=(t,o={})=>{let w=0,sub=false;susunan(t).forEach((s,i)=>{const w0=w;if(s.blok){for(const l of s.urut)w+=jumlah(l);if(s.sumber)w+=jumlah(s.sumber);blok(s,w0);sub=true;return}const g=s.match(GAMBAR);w+=jumlah(s);if(g){const r=+g[2]||1;let gh=Math.min(TW/r,(bot-top)*.62);gh=Math.max(gh,fs);wi=w0;room(gh+fs*.6);const gw=Math.min(TW,gh*r);p.it.push({k:'f',id:g[1],x:MX+(TW-gw)/2,y:y+fs*.2,w:gw,h:gw/r});y+=gw/r+fs*.8;sub=true;return}
+    const body=(t,o={})=>{let w=0,sub=false;susunFoto(t).forEach((s,i)=>{const w0=w;
+      if(s.foto){for(const B of jajar(s.foto)){const sl=fs*.3,n=B.reduce((n,f)=>n+f[1],0),L=TW-sl*(B.length-1),h=Math.max(fs,Math.min(L/n,(bot-top)*(B.length>1?.46:.62)));wi=w0;room(h+fs*.2);let x=MX+(L-h*n)/2;for(const[id,r]of B){const gw=Math.min(TW,h*r);p.it.push({k:'f',id,x,y:y+fs*.2,w:gw,h:gw/r});x+=gw+sl}y+=h+sl}y+=fs*.5;sub=true;return}if(s.blok){for(const l of s.urut)w+=jumlah(l);if(s.sumber)w+=jumlah(s.sumber);blok(s,w0);sub=true;return}w+=jumlah(s);
       if(s.startsWith('## ')){wi=w0;const f=fs*1.16;if(p&&y>top+1){if(y+f*4.6>bot)page();else y+=fs*.7}text(s.slice(3),{fs:f,font:a.tf,wt:600,lh:1.25,gap:fs*.3,w0});sub=true;return}const awal=sub;sub=false;if(s==='//'){room(fs*1.5);p.it.push({k:'j',x:W/2,y:y+fs*.7});y+=fs*1.5}else if(ARAB.test(s)){y+=fs*.25;arab(s,w0);y+=fs*.35;sub=true}else text(s,{w0,ind:(i||o.lanjut)&&!o.nind&&!awal?fs*1.15:0,gap:o.gap,cap:o.cap&&!i,fs:o.fs})})};
     const rule=()=>{p.it.push({k:'g',x:MX,y:y+8*z,z});y+=44*z};
     const title=(t,s)=>{y=top+38*U;text(t||NOTITLE,{fs:86*z,font:a.tf,wt:600,lh:1.14,gap:8});if(s)text(s,{it:1,fs:fs*.95,gap:18,c:'s'});else y+=14;rule()};

@@ -16,6 +16,8 @@ android {
     buildTypes { release { signingConfig signingConfigs.findByName('resmi') ?: signingConfigs.debug; minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets { main { assets.srcDirs = ['../web'] } }
+    // ikon untuk versi web tidak ikut ke APK
+    androidResources { ignoreAssetsPattern '!icon-512.png:!icon-192.png:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~' }
     lint { checkReleaseBuilds false }
 }
 dependencies {

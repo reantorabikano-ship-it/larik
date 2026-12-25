@@ -93,7 +93,20 @@ try:
   # ayat dan diary tersandi
   js("(async()=>{const a=App.list().find(a=>a.title==='Uji di Android');a.secs[0].t='Pembuka.\\n[Ayat]\\nفَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\\nMaka sesungguhnya bersama kesulitan ada kemudahan.\\n(QS Asy-Syarh: 5)\\n[/Ayat]\\nPenutup.';await Store.put('karya',await Kunci.simpan(a));App.open(a)})()");wait("App.mode==='baca'&&!Book.busy");time.sleep(1);cek('huruf Arab dari dalam APK',js("document.fonts.check('20px \"Larik Arab\"')"));shot('17-ayat');kembali();wait("App.mode==='rak'")
   D="App.list().find(a=>a.kind==='diary')"
-  js(f"App.tulis({D})");wait("App.mode==='tulis'");time.sleep(1);shot('22-diary');klik('#kePeta');time.sleep(1);cek('kalender diary',js("document.getElementById('kal').open&&document.querySelectorAll('.hr.ada').length>0"));shot('23-kalender');kembali();cek('kembali menutup kalender dulu',js("!document.getElementById('kal').open&&App.mode==='tulis'"));klik('#eDone');wait("App.mode==='baca'&&!Book.busy");kembali();wait("App.mode==='rak'")
+  js(f"App.tulis({D})");wait("App.mode==='tulis'");time.sleep(1);shot('22-diary');klik('#kePeta');time.sleep(1);cek('kalender diary',js("document.getElementById('kal').open&&document.querySelectorAll('.hr.ada').length>0"));shot('23-kalender');kembali();cek('kembali menutup kalender dulu',js("!document.getElementById('kal').open&&App.mode==='tulis'"))
+  # dua foto dipilih sekaligus dari pemilih foto Android, masuk ke tempat kursor
+  for k in 'ab': sh(f'adb shell screencap -p /sdcard/Pictures/{k}.png');time.sleep(1.2)
+  sh('adb shell content call --uri content://media --method scan_volume --arg external_primary');time.sleep(2)
+  def layar(): sh('adb shell uiautomator dump /sdcard/u.xml',25);return [(t,d,c,*map(int,re.findall(r'\d+',b))) for t,c,d,b in re.findall(r'<node [^>]*?text="([^"]*)"[^>]*?class="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="([^"]*)"',sh('adb shell cat /sdcard/u.xml'))]
+  tap=lambda n:(sh(f'adb shell input tap {(n[3]+n[5])//2} {(n[4]+n[6])//2}'),time.sleep(1.2))
+  js("(t=>{t.focus();t.value='Atas bawah';t.dispatchEvent(new Event('input'));t.selectionStart=t.selectionEnd=5})(document.querySelector('.ar'))");klik('#kFoto');time.sleep(4);shot('24-pemilih')
+  U=layar();F=[n for n in U if re.search(r'Photo taken|Media item|Foto',n[1])][:2]
+  for n in F: tap(n)
+  A=[n for n in layar() if re.match(r'(Add|Done|Select|Tambah|Selesai)',n[0])]
+  if A: tap(A[-1])
+  cek('dua foto masuk di kursor',wait("document.querySelectorAll('.gbr').length===2",15),js(f"(s=>s&&s.t.replace(/gambar:\\w+/g,'g'))({D}.secs.find(s=>s.d===hari()))"),'' if len(F)==2 and A else [n[:2] for n in U if n[0] or n[1]][:25]);time.sleep(1);shot('25-foto')
+  if js("!document.hasFocus()"): kembali()
+  klik('#eDone');wait("App.mode==='baca'&&!Book.busy");kembali();wait("App.mode==='rak'")
   js(f"Gembok.buat({D},()=>0)");time.sleep(1);shot('18-kunci')
   def pin(k):
     for x in k: js(f"[...document.querySelectorAll('#lPad button')].find(b=>b.textContent==='{x}').click()");time.sleep(.05)

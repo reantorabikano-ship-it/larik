@@ -10,7 +10,7 @@ Aplikasi menulis yang memperlakukan setiap tulisan sebagai benda: punya sampul, 
 | Diary | Catatan harian | Satu lembar per hari, kalender, cuaca hati, foto, kunci yang menyandikan isinya |
 | Buku | Tulisan panjang | Bab yang bisa diseret, daftar isi otomatis, menjadikan tulisan lain sebagai bab |
 
-Menulis tidak didahului pengaturan. Sampulnya dibuatkan setelah selesai, dan bisa diganti. Bentuknya juga bisa diubah belakangan.
+Foto bisa disisipkan di mana saja dalam ketiganya, tanpa batas jumlah. Menulis tidak didahului pengaturan. Sampulnya dibuatkan setelah selesai, dan bisa diganti. Bentuknya juga bisa diubah belakangan.
 
 Di luar itu ada **Bacaan**: PDF, Word (.docx), atau teks yang diimpor untuk dibaca. PDF bisa dibaca sebagai teks yang ditata ulang atau sebagai halaman aslinya. Salinannya bisa dijadikan Buku untuk disunting.
 

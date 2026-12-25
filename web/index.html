@@ -73,7 +73,7 @@ return{usai:usai,buka:function(){if(!s.isConnected)return Promise.resolve();if(s
   <div class="top"><button id="eBack" class="ic" data-i="kiri" aria-label="Selesai menulis"></button><span id="eStat" role="status"></span><button id="eUndo" class="ic" data-i="urung" aria-label="Urungkan"></button><button id="eRedo" class="ic" data-i="ulang" aria-label="Ulangi" hidden></button><button id="eDone" class="pill">Selesai</button></div>
   <div id="eScroll"><div id="eIsi"></div></div>
   <div id="eAlat"><div id="eTanya" hidden><p id="askT" role="status"></p><button id="askX" class="ic" data-i="tutup" aria-label="Tutup pertanyaan"></button></div>
-    <div id="eBar"><button id="ask"><span data-i="tanya"></span><span id="askN">Beri saya pertanyaan</span></button><button id="kSisip" class="ic" data-i="petik" aria-label="Sisipkan kutipan, ayat, jeda, atau huruf miring"></button><button id="kGaya" class="ic" data-i="huruf" aria-label="Huruf dan kertas"></button></div></div>
+    <div id="eBar"><button id="ask"><span data-i="tanya"></span><span id="askN">Beri pertanyaan</span></button><button id="kFoto" class="ic" data-i="foto" aria-label="Tambah foto di sini"></button><button id="kSisip" class="ic" data-i="petik" aria-label="Sisipkan kutipan, ayat, jeda, atau huruf miring"></button><button id="kGaya" class="ic" data-i="huruf" aria-label="Huruf dan kertas"></button></div></div>
 </section>
 <section id="babs" class="ui" inert aria-label="Susunan">
   <div class="top"><button id="bBack" class="ic" data-i="kiri" aria-label="Selesai menyusun"></button><span class="sela"></span><button id="bDone" class="pill">Selesai</button></div>
@@ -101,7 +101,7 @@ return{usai:usai,buka:function(){if(!s.isConnected)return Promise.resolve();if(s
 <dialog id="intro" aria-label="Perkenalan"><div id="iB"></div></dialog>
 <div id="menu" hidden role="menu"></div>
 <div id="toast" role="status" hidden><span></span><button></button></div>
-<input id="file" type="file" accept="image/*" hidden><input id="pack" type="file" accept=".larik,.json" hidden><input id="impor" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+<input id="file" type="file" accept="image/*" hidden><input id="files" type="file" accept="image/*" multiple hidden><input id="pack" type="file" accept=".larik,.json" hidden><input id="impor" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
 <script>/* WebView yang terlalu lama tidak mengerti kode baru: beri tahu, jangan tampil kosong */
 try{new Function('var a;a??=1;a?.b')()}catch(e){var sp=document.getElementById('splash');if(sp)sp.remove();document.body.innerHTML='<div id="kuno"><h2>Satu pembaruan lagi</h2><p>Larik memerlukan Android System WebView versi baru. Buka Play Store, cari "Android System WebView", lalu tekan Perbarui.</p></div>'}
 </script>

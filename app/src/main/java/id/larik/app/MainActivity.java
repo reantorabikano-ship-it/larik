@@ -49,6 +49,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /** Pembungkus tipis: aplikasinya ada di web/, dimuat dari dalam APK tanpa internet. */
@@ -73,6 +74,8 @@ public class MainActivity extends ComponentActivity {
 
     private final ActivityResultLauncher<PickVisualMediaRequest> foto =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), this::deliver);
+    private final ActivityResultLauncher<PickVisualMediaRequest> fotoBanyak =
+            registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(), this::deliverAll);
     private final ActivityResultLauncher<String[]> dokumen =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::deliver);
 
@@ -80,6 +83,12 @@ public class MainActivity extends ComponentActivity {
         ValueCallback<Uri[]> to = waiting;
         waiting = null;
         if (to != null) to.onReceiveValue(u == null ? null : new Uri[]{u});
+    }
+
+    private void deliverAll(List<Uri> u) {
+        ValueCallback<Uri[]> to = waiting;
+        waiting = null;
+        if (to != null) to.onReceiveValue(u == null || u.isEmpty() ? null : u.toArray(new Uri[0]));
     }
 
     private void take(Intent i) {
@@ -178,7 +187,7 @@ public class MainActivity extends ComponentActivity {
                     if (doc) dokumen.launch(new String[]{"*/*"});
                     // octet-stream ikut, karena sebagian pengelola berkas tidak mengenali jenis Word
                     else if (baca) dokumen.launch(new String[]{"application/pdf", DOCX, "text/plain", "application/octet-stream"});
-                    else foto.launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+                    else (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE ? fotoBanyak : foto).launch(new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
                 } catch (RuntimeException e) { deliver(null); }
                 return true;
             }
@@ -214,6 +223,11 @@ public class MainActivity extends ComponentActivity {
     }
 
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); web.requestApplyInsets(); }
+    /** Papan ketik hanya mau muncul bila halamannya memegang fokus, termasuk saat dibuka dari pintasan tanpa sentuhan. */
+    @Override public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f && !gone && !web.hasFocus()) web.requestFocus();
+    }
     @Override protected void onPause() { super.onPause(); if (!gone) web.onPause(); }
     @Override protected void onResume() { super.onResume(); if (!gone) web.onResume(); }
     @Override protected void onDestroy() { if (!gone) web.destroy(); super.onDestroy(); }
