@@ -20,18 +20,25 @@ mq.addEventListener('change',d.apply);new MutationObserver(d.apply).observe(r,{a
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="logam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--o1)"/><stop offset=".45" stop-color="var(--o2)"/><stop offset=".6" stop-color="var(--o3)"/><stop offset="1" stop-color="var(--o4)"/></linearGradient></defs></svg>
-<div id="splash" aria-hidden="true"><div id="sNama">Larik</div><svg id="sGaris" viewBox="0 0 220 34"><path pathLength="1" d="M4 18C24 6 38 28 58 17S92 7 112 17 146 27 166 16 198 10 216 17"/></svg><svg id="sPena" viewBox="39 33 30 41"><path stroke="none" d="M46 33H62L69 50 54 74 39 50Z"/><path d="M54 74V54"/><circle cx="54" cy="50" r="3.6"/></svg></div>
-<script>/* Pembuka jalan sendiri selagi aplikasi menyiapkan rak di belakangnya. Ketuk untuk melewati. */
+<div id="splash" aria-hidden="true"><div id="sTulis"><div id="sIsi"><b>Larik</b><svg viewBox="0 0 220 34"><path d="M4 18C24 6 38 28 58 17S92 7 112 17 146 27 166 16 198 10 216 17"/></svg></div></div><svg id="sPena" viewBox="39 33 30 41"><path stroke="none" d="M46 33H62L69 50 54 74 39 50Z"/><path d="M54 74V54"/><circle cx="54" cy="50" r="3.6"/></svg></div>
+<script>/* Pembuka hanya menggerakkan transform dan opacity, dan seluruh geraknya dijadwalkan sekaligus. Dengan begitu kartu grafis menjalankannya sendiri dan tetap mulus selagi aplikasi menyiapkan rak di belakangnya. Ketuk untuk melewati. */
 var Pembuka=(function(){var s=document.getElementById('splash'),E='cubic-bezier(.45,.05,.25,1)',lewat,lompat=new Promise(function(r){lewat=r}),sh=matchMedia('(prefers-reduced-motion:reduce)').matches||!Prefs.pembuka||!s.animate;
 s.addEventListener('pointerdown',lewat);
-var main=sh?Promise.resolve():Promise.race([document.fonts?document.fonts.load('600 54px "DM Sans"'):0,new Promise(function(r){setTimeout(r,400)})]).then(function(){
-  // ujung pena mengikuti lekuk garis yang sedang tergambar
-  var p=document.getElementById('sPena'),g=document.querySelector('#sGaris path'),n=16,k=[],L=g.getTotalLength();for(var i=0;i<=n;i++){var q=g.getPointAtLength(L*i/n);k.push({transform:'translate('+(q.x-110)+'px,'+(q.y-39)+'px) rotate(26deg) scale(.62)'})}
-  return p.animate([{transform:'none'},k[0]],{duration:380,delay:120,easing:E,fill:'both'}).finished.then(function(){var o={duration:760,easing:'cubic-bezier(.4,.1,.5,.95)',fill:'forwards'};
-    g.animate([{strokeDashoffset:1},{strokeDashoffset:0}],o);document.getElementById('sNama').animate([{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0% -20% 0)'}],o);return p.animate(k,o).finished})
-  .then(function(){return p.animate([k[n],{transform:k[n].transform+' translate(46px,-70px)',opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'}).finished})});
+var bingkai=function(){return new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})})};
+var main=sh?Promise.resolve():Promise.race([document.fonts?document.fonts.load('600 54px "DM Sans"'):0,new Promise(function(r){setTimeout(r,400)})]).then(bingkai).then(function(){
+  // letak ujung pena dihitung menurut jarak mendatar, supaya selalu tepat di tepi tulisan yang sedang terbuka
+  var p=document.getElementById('sPena'),g=s.querySelector('#sIsi path'),L=g.getTotalLength(),n=24,m=240,q=[],j=0;for(var i=0;i<=n;i++){var x=4+212*i/n;while(j<m&&g.getPointAtLength(L*j/m).x<x)j++;q.push('translate3d('+(x-110).toFixed(1)+'px,'+(g.getPointAtLength(L*j/m).y-39).toFixed(1)+'px,0) rotate(26deg) scale(.62)')}
+  var A=60,B=400,C=780,D=260,T=A+B+C+D,k=[{transform:'translate3d(0,0,0) rotate(0deg) scale(1)',offset:0,easing:'linear'},{transform:'translate3d(0,0,0) rotate(0deg) scale(1)',offset:A/T,easing:E},{transform:q[0],offset:(A+B)/T,easing:'linear'}];
+  // gerak menulis memakai laju halus yang sama untuk pena dan tulisannya
+  var laju=function(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2},N=30,buka=[],isi=[],di=function(u){var f=u*n,i=Math.min(n-1,Math.floor(f)),a=q[i].match(/-?[\d.]+/g),b=q[i+1].match(/-?[\d.]+/g),w=f-i;return 'translate3d('+(+a[1]+(b[1]-a[1])*w).toFixed(2)+'px,'+(+a[2]+(b[2]-a[2])*w).toFixed(2)+'px,0) rotate(26deg) scale(.62)'};
+  for(var i=1;i<=N;i++)k.push({transform:di(laju(i/N)),offset:(A+B+C*i/N)/T,easing:i===N?'ease-in':'linear'});
+  var z=di(1).match(/-?[\d.]+/g);k.push({transform:'translate3d('+(+z[1]+46)+'px,'+(+z[2]-70)+'px,0) rotate(26deg) scale(.62)',offset:1});
+  for(i=0;i<=N;i++){var u=laju(i/N),d=(1-(4+212*u)/220)*100;buka.push({transform:'translate3d('+(-d).toFixed(3)+'%,0,0)'});isi.push({transform:'translate3d('+d.toFixed(3)+'%,0,0)'})}
+  buka[0]={transform:'translate3d(-100%,0,0)'};isi[0]={transform:'translate3d(100%,0,0)'};buka[N]=isi[N]={transform:'translate3d(0,0,0)'};
+  var o={duration:C,delay:A+B,fill:'both'};document.getElementById('sTulis').animate(buka,o);document.getElementById('sIsi').animate(isi,o);
+  p.animate([{opacity:1},{opacity:0}],{duration:D,delay:A+B+C,easing:'ease-in',fill:'both'});return p.animate(k,{duration:T,fill:'both'}).finished});
 var usai=Promise.race([main,lompat]).catch(function(){});
-return{usai:usai,buka:function(){if(!s.isConnected)return;if(sh){s.remove();return}s.style.pointerEvents='none';s.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-7%)'}],{duration:420,easing:E,fill:'forwards'}).finished.then(function(){s.remove()},function(){s.remove()})}}})();
+return{usai:usai,buka:function(){if(!s.isConnected)return Promise.resolve();if(sh){s.remove();return Promise.resolve()}s.style.pointerEvents='none';return bingkai().then(function(){return s.animate([{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,-5%,0)'}],{duration:460,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished}).then(function(){s.remove()},function(){s.remove()})}}})();
 </script>
 <main id="shelf"><div id="strip"></div>
   <div id="field"><header>
@@ -43,7 +50,7 @@ return{usai:usai,buka:function(){if(!s.isConnected)return;if(sh){s.remove();retu
   <nav id="chips" aria-label="Saring jenis"></nav>
   <div id="grid"></div>
   <p id="none" class="void" hidden role="status"></p>
-  <button id="new" class="cta"><span data-i="tulis"></span>Tulisan baru</button>
+  <div id="fab"><button id="ide" aria-label="Catat ide"><span data-i="ide"></span><small id="ideN" hidden></small></button><button id="new" class="cta"><span data-i="tulis"></span>Tulisan baru</button></div>
 </main>
 
 <canvas id="gl" aria-label="Halaman tulisan. Geser untuk membalik." tabindex="-1"></canvas>
@@ -66,7 +73,7 @@ return{usai:usai,buka:function(){if(!s.isConnected)return;if(sh){s.remove();retu
   <div class="top"><button id="eBack" class="ic" data-i="kiri" aria-label="Selesai menulis"></button><h2 id="eTitle"></h2><button id="eUndo" class="ic" data-i="urung" aria-label="Urungkan"></button><button id="eRedo" class="ic" data-i="ulang" aria-label="Ulangi"></button><button id="eDone" class="pill">Selesai</button></div>
   <div id="pager"><button id="ePrev" class="ic" data-i="kiri" aria-label="Bagian sebelumnya"></button><button id="eNum"></button><button id="eNext" class="ic" data-i="kanan" aria-label="Bagian berikutnya"></button></div>
   <button id="ask"><span data-i="tanya"></span><span id="askT"></span></button>
-  <div id="sheetp"><input id="eHead" type="text" maxlength="80" autocomplete="off"><img id="eFoto" alt="Foto hari ini" hidden><textarea id="area" spellcheck="false" aria-label="Isi tulisan"></textarea><div id="quick"><span id="eCount"></span><button id="kJeda">Jeda</button><button id="kMiring"><em>Miring</em></button></div></div>
+  <div id="sheetp"><input id="eHead" type="text" maxlength="80" autocomplete="off"><img id="eFoto" alt="Foto hari ini" hidden><textarea id="area" spellcheck="false" aria-label="Isi tulisan"></textarea><div id="quick"><span id="eCount"></span><button id="kSisip"><span data-i="petik"></span>Sisipkan</button><button id="kJeda">Jeda</button><button id="kMiring"><em>Miring</em></button></div></div>
   <div id="tray"><div id="panel"></div><nav id="tabs"></nav></div>
 </section>
 
@@ -82,7 +89,9 @@ return{usai:usai,buka:function(){if(!s.isConnected)return;if(sh){s.remove();retu
 <dialog id="info" class="sh" aria-labelledby="infT"><div class="dh"><h2 id="infT"></h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><dl id="infB"></dl></dialog>
 <dialog id="tampil" class="sh" aria-labelledby="tT"><div class="dh"><h2 id="tT">Tampilan baca</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="tB"></div></dialog>
 <dialog id="proses" class="sh" aria-labelledby="pT"><h2 id="pT">Membuka berkas</h2><p id="pS" role="status"></p><div class="maju" aria-hidden="true"><i id="pI"></i></div><button id="pX" class="txt">Batalkan</button></dialog>
-<dialog id="lock" class="sh" aria-labelledby="lT"><div class="dh"><h2 id="lT"></h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><p id="lP" role="status"></p><div id="lDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="lPad"></div><div id="lHint"></div></dialog>
+<dialog id="lock" class="sh" aria-labelledby="lT"><div class="dh"><h2 id="lT"></h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="lB"><p id="lP" role="status"></p><div id="lDots" aria-hidden="true"></div><div id="lPad"></div><div id="lIsi"></div></div></dialog>
+<dialog id="laci" class="sh" aria-labelledby="iJ"><div class="dh"><button id="iK" class="ic" data-i="kiri" aria-label="Kembali" hidden></button><h2 id="iJ">Laci ide</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="iBadan"></div></dialog>
+<dialog id="sisip" class="sh" aria-labelledby="sJ"><div class="dh"><h2 id="sJ">Sisipkan</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="sT"></div><div id="sB"></div><p id="sK" role="status"></p><div class="aksi"><button id="sHapus" class="txt" hidden>Hapus</button><button id="sOk" class="cta"></button></div></dialog>
 <dialog id="pick" aria-label="Atur warna sendiri"><div id="sv" tabindex="0" role="application" aria-label="Kecerahan dan kepekatan"><i></i></div><div id="hue" tabindex="0" role="application" aria-label="Warna"><i></i></div><div class="prow"><span id="chip"></span><input id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Kode warna"><button id="pNo" class="txt">Batal</button><button id="pOk" class="pill">Pakai</button></div></dialog>
 <dialog id="intro" aria-label="Perkenalan"><div id="iB"></div></dialog>
 <div id="menu" hidden role="menu"></div>
@@ -97,6 +106,9 @@ try{new Function('var a;a??=1;a?.b')()}catch(e){var sp=document.getElementById('
 <script defer src="js/book.js"></script>
 <script defer src="js/ui.js"></script>
 <script defer src="js/contoh.js"></script>
+<script defer src="js/kunci.js"></script>
+<script defer src="js/sisip.js"></script>
+<script defer src="js/ide.js"></script>
 <script defer src="js/editor.js"></script>
 <script defer src="js/baca.js"></script>
 <script defer src="js/arah.js"></script>

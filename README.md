@@ -8,10 +8,12 @@ Aplikasi menulis yang memperlakukan setiap tulisan sebagai benda: punya sampul, 
 |---|---|---|
 | Narasi | Satu gagasan yang utuh | Dipandu dari pembuka sampai penutup, dengan halaman rujukan |
 | Naskah | Ceramah, pidato, sambutan | Mode mimbar dengan teks berjalan, dan perkiraan durasi |
-| Diary | Catatan harian | Satu halaman per hari, cuaca hati, foto, kunci PIN |
+| Diary | Catatan harian | Satu halaman per hari, cuaca hati, foto, kunci yang menyandikan isinya |
 | Buku | Tulisan panjang | Bab, daftar isi otomatis, menjilid tulisan lain dari rak |
 
 Di luar itu ada **Bacaan**: PDF, Word (.docx), atau teks yang diimpor untuk dibaca. PDF bisa dibaca sebagai teks yang ditata ulang atau sebagai halaman aslinya. Salinannya bisa dijadikan Buku untuk disunting.
+
+**Laci ide** menampung pikiran yang belum jelas akan jadi apa, lalu bisa dijadikan tulisan kapan saja.
 
 Semuanya punya sampul yang bisa diatur, riwayat Urungkan, simpan otomatis, pita penanda, pencarian, ekspor PDF, Word, dan gambar, serta cadangan satu berkas.
 
@@ -45,6 +47,9 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 | `web/js/draw.js` | Jenis tulisan, pertanyaan pemancing, sampul, dan penata halaman |
 | `web/js/book.js` | Mesin buku 3D (WebGL2) |
 | `web/js/editor.js` | Meja tulis |
+| `web/js/kunci.js` | Penyandian diary, kode pemulihan, dan lembar kunci |
+| `web/js/sisip.js` | Menyisipkan ayat, hadis, dan kutipan |
+| `web/js/ide.js` | Laci ide |
 | `web/js/baca.js` | Baca menggulir dan mode mimbar |
 | `web/js/arah.js` | Menuju bab, halaman, penanda, pencarian, dan lembar Info |
 | `web/js/ekspor.js` | Ekspor PDF, Word, gambar, teks, dan berkas `.larik` |
@@ -65,7 +70,23 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 ## Yang perlu diketahui
 
 - Tulisan hanya ada di perangkat. Menghapus data aplikasi ikut menghapusnya, jadi buat cadangan dari Pengaturan.
-- PIN diary mencegah orang yang meminjam HP membukanya. Isinya tidak dienkripsi, termasuk di dalam berkas cadangan.
+- Diary yang dikunci disandikan dengan AES-256-GCM. Kunci acaknya dibungkus dengan PIN atau kata sandi (PBKDF2-SHA256, 600.000 putaran) dan dengan kode pemulihan. Judul dan sampulnya tetap terlihat.
+- PIN 6 angka masih mungkin ditebak oleh orang yang memegang berkas cadangannya dan punya alatnya. Kata sandi yang panjang jauh lebih kuat.
+- Tanpa PIN, kata sandi, atau kode pemulihan, isi diary tidak bisa dibuka siapa pun.
+
+## Susunan ayat, hadis, dan kutipan
+
+Blok ditulis sebagai teks biasa, jadi tetap terbaca bila disalin ke tempat lain:
+
+```
+[Ayat]
+teks Arab
+artinya
+(QS Asy-Syarh: 5-6)
+[/Ayat]
+```
+
+`[Hadis]` dan `[Kutipan]` memakai bentuk yang sama. Baris terakhir di dalam kurung menjadi sumbernya.
 
 - Tempat baca dan pita disimpan sebagai alamat bagian dan kata, bukan nomor halaman, jadi tetap benar saat huruf atau ukuran diganti.
 - PDF di atas 20 MB tidak ikut di berkas cadangan. Teksnya tetap ikut.

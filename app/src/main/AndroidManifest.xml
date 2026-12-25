@@ -6,6 +6,9 @@
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|uiMode">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <intent-filter><action android:name="id.larik.app.IDE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+            <intent-filter android:label="Simpan ke Laci ide"><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/pintasan" />
             <!-- WhatsApp dan pengelola berkas mengirim jenis berkas yang tidak dikenal sebagai octet-stream -->
             <intent-filter android:label="Buka di Larik"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="content" android:mimeType="application/octet-stream" /></intent-filter>
             <intent-filter android:label="Buka di Larik"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><data android:scheme="content" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.larik" /></intent-filter>

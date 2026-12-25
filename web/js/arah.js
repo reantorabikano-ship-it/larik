@@ -25,10 +25,10 @@ const Info=(()=>{const $=i=>document.getElementById(i);
   const kapan=t=>{if(!t)return'';const d=new Date(t),a=hari(d),k=new Date;k.setDate(k.getDate()-1);const j=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace(':','.');return a===hari()?`Hari ini, ${j}`:a===hari(k)?`Kemarin, ${j}`:`${d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}, ${j}`};
   const besar=b=>b<1e6?`${Math.max(1,Math.round(b/1e3))} KB`:`${(b/1e6).toFixed(1).replace('.',',')} MB`,ribu=n=>n.toLocaleString('id-ID');
   async function data(a,v){const n=wordsOf(a),U={hari:'hari',bab:'bab',bagian:'bagian'}[KIND[a.kind].unit],isi=a.secs.filter(s=>wordsS(s)||s.foto).length,imp=a.kind==='bacaan',gb=new Set(a.secs.flatMap(s=>fotoDi({secs:[s]}))).size,hal=(v||await Tata.view(a)).pages.length;let bk='';if(a.berkas||a.asal){const r=a.berkas&&await Store.get('berkas',a.berkas);bk=[r?.n||a.asal,r&&besar(r.blob.size)].filter(Boolean).join(', ')}
-    const baca=n/200,pin=!!a.pin,m=a.maju;
-    return[['Jenis',KIND[a.kind].n+(pin?', dikunci PIN':'')],[imp?'Masuk ke rak':'Dibuat',kapan(a.made)],!imp&&['Terakhir diedit',a.at-a.made>1500?kapan(a.at):'Belum pernah diubah'],
+    const baca=n/200,pin=berkunci(a),m=a.maju;
+    return[['Jenis',KIND[a.kind].n+(pin?', disandikan':'')],[imp?'Masuk ke rak':'Dibuat',kapan(a.made)],!imp&&['Terakhir diedit',a.at-a.made>1500?kapan(a.at):'Belum pernah diubah'],
       ['Isi',[a.kind==='narasi'||a.kind==='naskah'?`${isi} dari ${a.secs.length} bagian terisi`:`${ribu(a.secs.length)} ${U}`,n?`${ribu(n)} kata`:imp?'tanpa teks yang bisa dicari':'belum ada kata',gb?`${gb} gambar`:''].filter(Boolean).join(', ')],
-      ['Tebal',`${ribu(hal)} halaman`],n&&(a.kind==='naskah'?['Lama disampaikan',`Sekitar ${lama(minutes(a,Prefs.wpm))}`]:['Lama membaca',`Sekitar ${baca>=90?`${(baca/60).toFixed(1).replace('.0','').replace('.',',')} jam`:lama(Math.max(1,baca))}`]),
+      ['Tebal',`${ribu(hal)} halaman`],n&&(a.kind==='naskah'?['Lama disampaikan',(m=>m<1?'Kurang dari 1 menit':`Sekitar ${lama(m)}`)(minutes(a,Prefs.wpm))]:['Lama membaca',`Sekitar ${baca>=90?`${(baca/60).toFixed(1).replace('.0','').replace('.',',')} jam`:lama(Math.max(1,baca))}`]),
       ['Terakhir dibaca',a.baca?`${kapan(a.baca)}${m?`, halaman ${ribu(m.i+1)} dari ${ribu(m.n)}`:''}`:'Belum pernah dibuka'],a.tanda?.length&&['Pita penanda',String(a.tanda.length)],bk&&['Berkas asal',bk]].filter(Boolean)}
   return{data,async open(a,v){const d=await data(a,v);$('infT').textContent=a.title;$('infB').replaceChildren(...d.flatMap(([k,t])=>[el('dt',{},k),el('dd',{},t)]));$('info').showModal()}}
 })();

@@ -68,6 +68,8 @@ public class MainActivity extends ComponentActivity {
     /** Berkas .larik, PDF, atau Word yang dikirim aplikasi lain, diambil sekali oleh halaman web. */
     private volatile Uri berkas;
     private volatile boolean ada;
+    /** Teks yang dibagikan dari aplikasi lain. Kosong berarti pintasan Catat ide. */
+    private volatile String kata;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> foto =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), this::deliver);
@@ -83,9 +85,15 @@ public class MainActivity extends ComponentActivity {
     private void take(Intent i) {
         if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         try {
+            if ("id.larik.app.IDE".equals(i.getAction())) { kata = ""; return; }
             Uri u = null;
             if (Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
             else if (Intent.ACTION_SEND.equals(i.getAction())) u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u == null && Intent.ACTION_SEND.equals(i.getAction())) {
+                CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+                if (t != null && t.toString().trim().length() > 0) kata = t.toString();
+                return;
+            }
             if (u == null || !"content".equals(u.getScheme())) return;
             berkas = u;
             ada = true;
@@ -217,6 +225,10 @@ public class MainActivity extends ComponentActivity {
 
         @JavascriptInterface
         public synchronized boolean incoming() { boolean a = ada; ada = false; return a; }
+
+        /** Diambil sekali; null bila tidak ada. */
+        @JavascriptInterface
+        public synchronized String incomingText() { String t = kata; kata = null; return t; }
 
         /** Nama berkas kiriman, dipakai sebagai judul bila berkasnya tidak punya judul. */
         @JavascriptInterface

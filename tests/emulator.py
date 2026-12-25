@@ -80,6 +80,19 @@ try:
   docx=js("(async()=>{const a=App.list().find(a=>a.kind==='naskah')||App.list()[0],b=await Share.docx(a),r=await Impor.dari(new File([b],'coba.docx'),{step(){}});return [a.title===r.judul,r.secs.length]})()");cek('Word ditulis dan dibaca ulang',bool(docx) and docx[0] is True,docx)
   for g in('jejer','punggung','daftar'): js(f"document.getElementById('gaya').click()");time.sleep(.4);js("[...document.querySelectorAll('#menu .mi')][%d].click()"%{'jejer':1,'punggung':2,'daftar':3}[g]);time.sleep(1);shot('14-'+g)
   klik('.br .dots');time.sleep(.4);js("[...document.querySelectorAll('#menu button')].find(b=>b.textContent==='Info').click()");time.sleep(1);cek('info tampil',js("document.getElementById('info').open&&document.querySelectorAll('#infB dt').length>5"));shot('15-info');kembali()
+  # laci ide: teks dari aplikasi lain dan pintasan ikon
+  sh(f"adb shell \"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Ide dari luar' -n {P}/.MainActivity\"");time.sleep(2);cek('teks kiriman masuk laci',js("Ide.semua.some(i=>i.t==='Ide dari luar')"));sh(f'adb shell am start -a id.larik.app.IDE -n {P}/.MainActivity');cek('pintasan membuka laci',wait("document.getElementById('laci').open",8));time.sleep(1);shot('16-laci');kembali()
+  # ayat dan diary tersandi
+  js("(async()=>{const a=App.list().find(a=>a.title==='Uji di Android');a.secs[0].t='Pembuka.\\n[Ayat]\\nفَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\\nMaka sesungguhnya bersama kesulitan ada kemudahan.\\n(QS Asy-Syarh: 5)\\n[/Ayat]\\nPenutup.';await Store.put('karya',await Kunci.simpan(a));App.open(a)})()");wait("App.mode==='baca'&&!Book.busy");time.sleep(1);cek('huruf Arab dari dalam APK',js("document.fonts.check('20px \"Larik Arab\"')"));shot('17-ayat');kembali();wait("App.mode==='rak'")
+  D="App.list().find(a=>a.kind==='diary')"
+  js(f"Gembok.buat({D},()=>0)");time.sleep(1);shot('18-kunci')
+  def pin(k):
+    for x in k: js(f"[...document.querySelectorAll('#lPad button')].find(b=>b.textContent==='{x}').click()");time.sleep(.05)
+    time.sleep(.5)
+  pin('428159');pin('428159');klik('#lOk');time.sleep(.5);shot('19-kode');klik('#lOk');cek('diary disandikan',wait("!document.getElementById('lock').open",20));time.sleep(1.5)
+  cek('isi diary tidak tersimpan terbuka',js(f"Store.get('karya',{D}.id).then(r=>r.secs.length===0&&!!r.isi&&{D}.secs.length===0)"))
+  sh(f'adb shell am force-stop {P}');time.sleep(1);buka();time.sleep(3);sambung();wait("typeof App!=='undefined'&&App.siap");js("window.GAL=[];addEventListener('error',e=>GAL.push(e.message));addEventListener('unhandledrejection',e=>GAL.push(String(e.reason)));0")
+  js(f"void App.open({D})");time.sleep(1);js("window.T=performance.now();0");pin('428159');cek('diary terbuka dengan PIN',wait("App.mode==='baca'",20),js("Math.round(performance.now()-T)"),'ms');wait('!Book.busy');kembali();wait("App.mode==='rak'")
   # memori: buku 60 ribu kata
   t=js("(async()=>{const k='Pasar itu hidup sebelum matahari dan lampu kecil digantung di tiang bambu. ',t=Array(60).fill(k.repeat(8)).join('\\n'),a={...App.list().find(a=>a.kind==='buku'),id:'uji',secs:Array.from({length:10},(_,i)=>({id:'s'+i,h:'Bab '+i,t}))};const s=performance.now(),v=await Tata.view(a);return Math.round(performance.now()-s)+' ms, '+v.pages.length+' halaman, '+wordsOf(a)+' kata'})()");say('menata buku tebal:',t)
   js("Prefs.tema='lampu';Prefs.mode='gelap';Prefs.save();Prefs.apply()");time.sleep(1);shot('10-gelap')

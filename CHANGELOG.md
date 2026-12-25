@@ -1,15 +1,20 @@
-Larik kini open source dengan lisensi MIT, dan memakai kunci penanda tangan baru.
+Laci ide, susunan ayat dan hadis yang rapi, dan diary yang benar-benar tersandi.
 
-**Kalau sudah memasang versi lama, baca ini dulu.** Versi ini tidak bisa dipasang langsung di atasnya, dan menghapus aplikasi ikut menghapus tulisan.
+**Laci ide**
+- Ketuk ikon lampu di rak untuk mencatat pikiran yang lewat, tanpa memilih jenis atau sampul
+- Idenya bisa dijadikan tulisan baru atau dimasukkan ke tulisan yang sudah ada
+- Bagikan teks dari aplikasi lain ke Larik, atau tahan ikon Larik lalu pilih Catat ide
 
-1. Di versi lama, buka Pengaturan, Cadangan, lalu Cadangkan semua. Pastikan berkas `.larik` ada di folder Download/Larik.
-2. Hapus Larik, lalu pasang versi ini.
-3. Buka Pengaturan, Cadangan, lalu Buka berkas .larik.
+**Ayat, hadis, dan kutipan**
+- Tombol Sisipkan di meja tulis menyusun teks Arab, arti, dan sumbernya secara seragam di buku, mimbar, PDF, dan Word
+- Huruf Arab bawaan yang jelas harakatnya, dengan dua pilihan ukuran di Tampilan baca
 
-Ini hanya perlu dilakukan sekali. PDF di atas 20 MB tidak ikut di cadangan, jadi simpan berkas aslinya.
+**Diary**
+- Diary yang dikunci kini disandikan beserta fotonya, juga di dalam berkas cadangan
+- Pilih PIN 6 angka atau kata sandi, dan simpan kode pemulihan untuk berjaga-jaga bila lupa
+- Diary yang sudah memakai PIN dipindahkan otomatis saat pertama kali dibuka
 
-**Baru sejak 0.3.0**
-- Impor PDF, Word, dan teks untuk dibaca
-- Menuju bab atau halaman dengan cepat, pencarian, dan pita penanda
-- Empat gaya rak, judul sampul yang bisa disembunyikan, dan info tiap tulisan
-- Ekspor PDF yang bisa diatur, serta ekspor Word dan gambar
+**Lainnya**
+- Animasi pembuka ditulis ulang supaya tetap mulus selagi aplikasi menyiapkan isinya
+
+Kalau sudah memakai versi 0.4.1, pasang langsung di atasnya. Kalau masih memakai versi yang lebih lama, buat cadangan, hapus aplikasinya, lalu pasang versi ini dan buka cadangannya.

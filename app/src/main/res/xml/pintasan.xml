@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="ide" android:enabled="true" android:icon="@drawable/ic_ide" android:shortcutShortLabel="@string/ide" android:shortcutLongLabel="@string/ide">
+        <intent android:action="id.larik.app.IDE" android:targetPackage="id.larik.app" android:targetClass="id.larik.app.MainActivity" />
+    </shortcut>
+</shortcuts>
