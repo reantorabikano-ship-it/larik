@@ -4,7 +4,7 @@ const Icon=k=>{const t=document.createElement('template'),[m,a]=IC[k];t.innerHTM
 for(const e of document.querySelectorAll('[data-i]'))e.prepend(Icon(e.dataset.i));
 
 const App=(()=>{
-  const $=i=>document.getElementById(i),VER='0.6.1',grid=$('grid'),shelf=$('shelf'),reader=$('reader');let list=[],cur=null,view=null,mode='rak',tm=0,siap=false;
+  const $=i=>document.getElementById(i),VER='0.6.2',grid=$('grid'),shelf=$('shelf'),reader=$('reader');let list=[],cur=null,view=null,mode='rak',tm=0,siap=false;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
   /* ---- simpan otomatis ---- */
