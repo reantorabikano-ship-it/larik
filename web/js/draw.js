@@ -5,30 +5,17 @@ const el=(t,o={},...k)=>{const e=document.createElement(t);for(const[a,v]of Obje
 /* ---- jenis karya ---- */
 // ukuran dalam cm. guide: [nama bagian, pertanyaan pemancing...]
 const KIND={
-  narasi:{n:'Narasi',d:'Satu gagasan, dipandu dari pembuka sampai penutup',size:[13,18.5],cloth:0,motif:'pena',unit:'bagian',
-    guide:[['Pintu masuk','Adegan apa yang membuatmu memikirkan ini?','Benda apa yang bisa mewakili perasaan ini?','Kata apa yang sering dipakai, tapi jarang dipikirkan artinya?'],
-      ['Membongkar makna','Apa arti kata itu sebenarnya, sebelum kita terbiasa dengannya?','Apa yang selama ini orang salah pahami?','Kalau ini sebuah benda, bagaimana cara kerjanya?'],
-      ['Memperluas','Di mana lagi hal ini terjadi? Di rumah, di jalan, di tempat kerja?','Siapa yang jarang dilihat dalam cerita ini?'],
-      ['Cermin zaman','Apa yang membuatnya lebih terasa sekarang dibanding dulu?','Kebiasaan kita yang mana yang ikut menyebabkannya?'],
-      ['Titik tumpu','Ayat, pepatah, atau nasihat siapa yang membuatmu berhenti sejenak?','Apa yang membalik cara pandangmu?'],
-      ['Berbalik ke diri','Pertanyaan apa yang sebenarnya ingin kamu ajukan ke dirimu sendiri?','Bagian mana yang paling sulit kamu akui?'],
-      ['Penutup','Kembali ke adegan awal. Apa yang sekarang berubah?','Gambaran tenang apa yang ingin kamu tinggalkan?'],
-      ['Catatan rujukan','Dari mana ayat, kutipan, atau fakta di atas? Tulis satu per baris.']]},
-  naskah:{n:'Naskah',d:'Ceramah atau pidato, dengan mode mimbar dan durasi',size:[14.8,20],cloth:2,motif:'lampu',unit:'bagian',
-    guide:[['Pembuka','Sapaan dan kalimat pertama apa yang membuat orang menoleh?','Siapa yang hadir, dan apa yang sedang mereka rasakan?'],
-      ['Pengantar','Mengapa hal ini penting dibicarakan hari ini?','Satu kalimat: apa yang ingin kamu sampaikan?'],
-      ['Isi','Apa tiga hal yang harus mereka ingat?','Bukti atau dalil apa yang menguatkannya?'],
-      ['Kisah','Kisah pendek apa yang membuatnya terasa dekat?'],
-      ['Ajakan','Satu hal kecil apa yang bisa dilakukan pulang nanti?'],
-      ['Penutup','Kalimat terakhir apa yang ingin mereka bawa pulang?']]},
-  diary:{n:'Diary',d:'Satu halaman per hari, dengan cuaca hati dan kunci PIN',size:[13,17],cloth:1,motif:'bulan',unit:'hari',
-    ask:['Apa yang paling terasa hari ini?','Hal kecil apa yang patut disyukuri?','Apa yang belum sempat kamu katakan kepada siapa pun?','Kalau hari ini punya judul, apa judulnya?','Apa yang ingin kamu lepaskan sebelum tidur?']},
-  buku:{n:'Buku',d:'Bab, daftar isi, dan bisa menjilid tulisan dari rak',size:[14.8,21],cloth:5,motif:'gunung',unit:'bab',
-    ask:['Apa yang terjadi di bab ini?','Apa yang harus sudah dipahami pembaca saat bab ini selesai?','Kalimat pertama apa yang membuat orang ingin terus membaca?']},
+  tulisan:{n:'Tulisan',d:'Cerita, esai, pidato, atau apa saja',size:[13,18.5],cloth:0,motif:'pena',unit:'bagian',
+    ask:['Apa yang ingin kamu ceritakan?','Kejadian kecil apa yang masih kamu ingat sampai sekarang?','Siapa yang kamu bayangkan membaca ini?','Kalau cuma boleh satu kalimat, apa isinya?','Apa yang terlihat, terdengar, atau tercium waktu itu?','Bagian mana yang paling ingin kamu jelaskan?','Apa yang kamu harap diingat orang sesudah membacanya?']},
+  diary:{n:'Diary',d:'Satu lembar untuk setiap hari, bisa dikunci',size:[13,17],cloth:1,motif:'bulan',unit:'hari',
+    ask:['Apa yang paling terasa hari ini?','Hal kecil apa yang patut disyukuri?','Siapa yang kamu temui, dan bagaimana rasanya?','Apa yang belum sempat kamu katakan kepada siapa pun?','Kalau hari ini punya judul, apa judulnya?','Apa yang ingin kamu lepaskan sebelum tidur?']},
+  buku:{n:'Buku',d:'Tulisan panjang dengan bab dan daftar isi',size:[14.8,21],cloth:2,motif:'gunung',unit:'bab',
+    ask:['Apa yang terjadi di bab ini?','Apa yang harus sudah dipahami pembaca saat bab ini selesai?','Kalimat pertama apa yang membuat orang ingin terus membaca?','Siapa yang berubah di bab ini, dan karena apa?']},
   bacaan:{n:'Bacaan',d:'PDF, Word, atau teks dari HP, untuk dibaca di sini',size:[14.8,21],cloth:7,motif:'jendela',unit:'bab',impor:true,ask:['']}};
 const TULIS=Object.fromEntries(Object.entries(KIND).filter(([,v])=>!v.impor)); // jenis yang ditulis sendiri
+const ukuranDi=a=>a.rupa==='klip'?[14.8,20]:KIND[a.kind].size; // naskah dari versi lama tetap bersampul papan jepit
 // tinggi dibanding lebar. ukur: ukuran kertas saat ekspor; rasio: bentuk halaman PDF asli
-const hOf=a=>a.ukur?a.ukur[1]/a.ukur[0]:a.rasio&&(a.asli||a.rasio>=1)?a.rasio:KIND[a.kind].size[1]/KIND[a.kind].size[0];
+const hOf=a=>a.ukur?a.ukur[1]/a.ukur[0]:a.rasio&&(a.asli||a.rasio>=1)?a.rasio:ukuranDi(a)[1]/ukuranDi(a)[0];
 const GAMBAR=/^\[\[gambar:([a-z0-9]+):([\d.]+)\]\]$/i;
 const berkunci=a=>!!(a.pin||a.kunci); // diary yang dikunci
 const fotoDi=a=>[a.foto,...(a.titip||[]),...a.secs.flatMap(s=>[s.foto?.id,...((s.t||'').includes('[[gambar:')?[...s.t.matchAll(/\[\[gambar:([a-z0-9]+):/gi)].map(m=>m[1]):[])])].filter(Boolean);
@@ -51,6 +38,19 @@ const fontCss=(k,px,it,wt)=>{const f=FONT[k]||FONT.klasik;return`${it?'italic ':
 const arabCss=px=>`400 ${px}px "Larik Arab","Noto Naskh Arabic",serif`;
 const AR={sedang:['Sedang',1.62],besar:['Besar',1.95]}; // ukuran huruf Arab dibanding huruf isi
 const fontWait={};const useFonts=(ks,ar)=>Promise.all([...(ar?[fontWait.arab??=document.fonts.load(arabCss(20),'بسم').catch(()=>{})]:[]),...[...new Set(ks)].flatMap(k=>[0,1].map(i=>fontWait[k+i]??=Promise.race([document.fonts.load(fontCss(k,20,i)).catch(()=>{}),new Promise(r=>setTimeout(r,2500))])))]);
+
+/* ---- tulisan dari versi lama: narasi dan naskah menjadi Tulisan, tanpa kehilangan isi, pita, atau tempat baca ---- */
+function naik(a){if(a?.kind!=='narasi'&&a?.kind!=='naskah'||!Array.isArray(a.secs))return false;const ada=s=>(s.t||'').trim();
+  if(a.kind==='naskah'){a.rupa='klip';a.secs=a.secs.filter(ada).map(({ref,...s})=>s)}
+  else{const L=a.secs.filter(s=>!s.ref&&ada(s)),r=a.secs.find(s=>s.ref&&ada(s)),geser=new Map;let w=0;for(const s of L){geser.set(s.id,w);w+=paras(s.t).reduce((n,t)=>n+jumlah(t),0)}const id=L[0]?.id,pindah=t=>t&&typeof t==='object'&&geser.has(t.s)?{...t,s:id,w:(t.w|0)+geser.get(t.s)}:t;
+    a.last=pindah(a.last);if(a.tanda)a.tanda=a.tanda.map(pindah);a.secs=[...(L.length?[{id,h:'',t:L.map(s=>s.t.trim()).join('\n')}]:[]),...(r?[{id:r.id,h:'Sumber',t:r.t}]:[])]}
+  a.kind='tulisan';if(!a.secs.length)a.secs=[{id:uid(),h:'',t:''}];return true}
+const sahSec=s=>!!((s.t||'').trim()||s.foto||s.m);
+
+/* ---- sampul otomatis: gambarnya dipilih dari kata di judul, lalu dari isinya ---- */
+const KATA=[['perahu','laut|pantai|sungai|kapal|nelayan|ombak'],['kompas','kereta|perjalanan|berangkat|mudik|merantau|stasiun|jalan'],['gunung','gunung|bukit|desa|sawah|kampung|pasar'],['daun','pohon|daun|kebun|hutan|bunga|taman|tanam'],['bulan','malam|tidur|mimpi|bulan|sepi|diary'],['amplop','surat|kabar|sambutan|ucapan|selamat|terima kasih|pidato|pernikahan'],['cangkir','kopi|teh|warung|makan|dapur|masak'],['jendela','hujan|jendela|kamar|sekolah|kelas'],['kursi','ibu|ayah|bapak|nenek|kakek|keluarga|meja'],['pintu','rumah|pulang|pintu|gang|tetangga'],['burung','burung|terbang|bebas|langit|perpisahan'],['lampu','lampu|cahaya|belajar|ilmu|kerja|rencana'],['sumur','sumur|air|sabar']];
+const cirikan=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+function pilihMotif(a){for(const t of[a.title===NOTITLE?'':a.title,a.secs.map(s=>s.h||'').join(' '),(a.secs[0]?.t||'').slice(0,600)])for(const[m,k]of KATA)if(new RegExp(`(^|[^a-z])(${k})(nya|ku|mu)?([^a-z]|$)`,'i').test(t))return m;return KIND[a.kind].motif}
 
 /* ---- gambar sampul: bentuk datar dalam kotak 100 x 100, titik tengah di 0,0 ---- */
 const MOTIF=(()=>{
@@ -98,14 +98,14 @@ function drawCover(x,w,a,b){
   // jilidan: tiap jenis punya bentuk sendiri
   if(a.kind==='buku'){x.fillStyle=dark;x.fillRect(0,0,sp,h);x.fillStyle=metal(0,0,sp,0);for(const y of[.09,.105,.88,.895])x.fillRect(0,h*y,sp,w*.007)}
   else if(a.kind==='bacaan'){x.fillStyle=dark;x.fillRect(0,0,sp,h);x.fillStyle=metal(0,0,0,h);x.fillRect(sp-w*.007,0,w*.007,h)}
-  else if(a.kind==='narasi'){x.fillStyle=dark;x.fillRect(0,0,sp,h);x.strokeStyle=metal(0,0,0,h);x.lineWidth=w*.009;x.lineCap='round';x.setLineDash([w*.045,w*.035]);x.beginPath();x.moveTo(sp*.5,h*.06);x.lineTo(sp*.5,h*.94);x.stroke();x.setLineDash([])}
-  else if(a.kind==='naskah'){x.fillStyle=dark;x.fillRect(0,0,sp,h);const X=cx-w*.09,W=w*.18;x.fillStyle='#0004';x.fillRect(X,w*.012,W,w*.062);x.fillStyle=G(X,0,X+W,0,'#8f95a0','#eceef2','#b3b8c1','#f5f6f8','#8f95a0');x.beginPath();x.roundRect(X,-w*.02,W,w*.075,w*.012);x.fill();x.fillStyle='#8d929c';x.fillRect(X,w*.034,W,w*.021);x.beginPath();x.arc(cx,w*.012,w*.018,0,7);x.fillStyle='#5a5f6b';x.fill()}
+  else if(a.kind==='tulisan'&&a.rupa!=='klip'){x.fillStyle=dark;x.fillRect(0,0,sp,h);x.strokeStyle=metal(0,0,0,h);x.lineWidth=w*.009;x.lineCap='round';x.setLineDash([w*.045,w*.035]);x.beginPath();x.moveTo(sp*.5,h*.06);x.lineTo(sp*.5,h*.94);x.stroke();x.setLineDash([])}
+  else if(a.kind==='tulisan'){x.fillStyle=dark;x.fillRect(0,0,sp,h);const X=cx-w*.09,W=w*.18;x.fillStyle='#0004';x.fillRect(X,w*.012,W,w*.062);x.fillStyle=G(X,0,X+W,0,'#8f95a0','#eceef2','#b3b8c1','#f5f6f8','#8f95a0');x.beginPath();x.roundRect(X,-w*.02,W,w*.075,w*.012);x.fill();x.fillStyle='#8d929c';x.fillRect(X,w*.034,W,w*.021);x.beginPath();x.arc(cx,w*.012,w*.018,0,7);x.fillStyle='#5a5f6b';x.fill()}
   else{x.fillStyle=dark;x.fillRect(0,0,sp,h);const X=w*.87;x.fillStyle='#0003';x.fillRect(X+w*.006,0,w*.035,h);x.fillStyle=dark;x.fillRect(X,0,w*.035,h);if(berkunci(a)){const Y=h*.5,q=w*.055;x.fillStyle=metal(X-q,Y-q,X+q,Y+q);x.beginPath();x.roundRect(X+w*.0175-q,Y-q*.6,q*2,q*1.7,q*.35);x.fill();x.strokeStyle=ac;x.lineWidth=q*.3;x.beginPath();x.arc(X+w*.0175,Y-q*.6,q*.55,Math.PI,0);x.stroke();x.fillStyle=dark;x.beginPath();x.arc(X+w*.0175,Y+q*.2,q*.26,0,7);x.fill()}}
   tile(x,grain,w,h);let g=x.createLinearGradient(sp*.9,0,sp+w*.04,0);g.addColorStop(0,'#0000');g.addColorStop(.3,'#0003');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(sp*.9,0,w*.06,h);
   g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#ffffff22');g.addColorStop(.5,'#fff0');g.addColorStop(1,'#0000001a');x.fillStyle=g;x.fillRect(0,0,w,h);x.restore()}
 // punggung buku untuk rak berdiri: judulnya dibaca dari atas ke bawah
 function drawSpine(x,w,h,a){const[,base,dark,ink,ac]=tones(a),G=(...c)=>{const g=x.createLinearGradient(0,0,w,0);c.forEach((v,i)=>g.addColorStop(i/(c.length-1),v));return g};x.fillStyle=G(blend(base,'#000000',.16),blend(base,'#ffffff',.12),base,blend(base,'#000000',.2));x.fillRect(0,0,w,h);x.fillStyle=G(ac,blend(ac,'#ffffff',.45),ac);
-  if(a.kind==='buku'||a.kind==='bacaan')for(const y of[.06,.075,.915,.93])x.fillRect(0,h*y,w,Math.max(1,h*.005));else if(a.kind==='diary'){x.fillStyle=dark;x.fillRect(0,h*.2,w,h*.03);x.fillRect(0,h*.78,w,h*.03)}else if(a.kind==='narasi'){for(let y=h*.05;y<h*.96;y+=h*.03)x.fillRect(w*.1,y,w*.08,h*.014)}else{x.fillStyle=dark;x.fillRect(0,0,w,h*.05);x.fillRect(0,h*.95,w,h*.05)}
+  if(a.kind==='buku'||a.kind==='bacaan')for(const y of[.06,.075,.915,.93])x.fillRect(0,h*y,w,Math.max(1,h*.005));else if(a.kind==='diary'){x.fillStyle=dark;x.fillRect(0,h*.2,w,h*.03);x.fillRect(0,h*.78,w,h*.03)}else if(a.kind==='tulisan'&&a.rupa!=='klip'){for(let y=h*.05;y<h*.96;y+=h*.03)x.fillRect(w*.1,y,w*.08,h*.014)}else{x.fillStyle=dark;x.fillRect(0,0,w,h*.05);x.fillRect(0,h*.95,w,h*.05)}
   const mx=h*(a.kind==='diary'?.5:.72);let fs=Math.min(w*.46,h*.085);x.save();x.translate(w/2,h*(a.kind==='diary'?.505:.1));x.rotate(Math.PI/2);x.fillStyle=ink;x.textBaseline='alphabetic';x.textAlign=a.kind==='diary'?'center':'left';let t=a.title;for(;;fs*=.95){x.font=fontCss(a.tf,fs,0,600);if(x.measureText(t).width<=mx||fs<h*.056)break}while(x.measureText(t).width>mx&&t.length>3)t=t.slice(0,-2).trimEnd()+'…';x.fillText(t,0,fs*.34);x.restore();tile(x,grain,w,h)}
 // pita penanda yang terselip di tepi atas halaman
 function pita(x,w){const X=w*.86,b=w*.046,t=w*.17;x.save();x.shadowColor='#2b324555';x.shadowBlur=w*.012;x.shadowOffsetY=w*.004;const g=x.createLinearGradient(X,0,X+b,0);g.addColorStop(0,'#b5685a');g.addColorStop(.45,'#cf8576');g.addColorStop(1,'#a85d50');x.fillStyle=g;x.beginPath();x.moveTo(X,-w*.02);x.lineTo(X+b,-w*.02);x.lineTo(X+b,t);x.lineTo(X+b/2,t-b*.55);x.lineTo(X,t);x.fill();x.restore()}
@@ -141,7 +141,7 @@ function susunan(t){const P=paras(t),o=[];for(let i=0;i<P.length;i++){const m=P[
       b.urut=L;if(L.length||b.sumber){o.push(b);i=z;continue}i=z;continue}}o.push(P[i])}return o}
 const kataDi=t=>GAMBAR.test(t)||t==='//'||TANDA.test(t)?[]:(t=t.replace(/^## /,''),t.includes('*')?parse(t).map(w=>w.map(r=>r.t).join('')):t.split(/\s+/));
 const jumlah=t=>kataDi(t).length;
-const namaSec=(a,i)=>{const s=a.secs[i];return a.kind==='diary'?tgl(s.d,{day:'numeric',month:'long',year:'numeric'}):s.h||(a.kind==='buku'?`Bab ${(s.no??i)+1}`:a.secs.length<2?'Isi':`Bagian ${i+1}`)};
+const namaSec=(a,i)=>{const s=a.secs[i];return a.kind==='diary'?tgl(s.d,{day:'numeric',month:'long',year:'numeric'}):s.h||(a.kind==='buku'?`Bab ${(s.no??i)+1}`:a.secs.length<2?'Isi':a.kind==='tulisan'&&!i?'Awal':`Bagian ${i+1}`)};
 const Tata=(()=>{
   const lebar=new Map,TEPI={sempit:72,normal:108,lebar:150},mc=mk(4,4).getContext('2d');
   function build(a){
@@ -178,11 +178,9 @@ const Tata=(()=>{
     const rule=()=>{p.it.push({k:'g',x:MX,y:y+8*z,z});y+=44*z};
     const title=(t,s)=>{y=top+38*U;text(t||NOTITLE,{fs:86*z,font:a.tf,wt:600,lh:1.14,gap:8});if(s)text(s,{it:1,fs:fs*.95,gap:18,c:'s'});else y+=14;rule()};
     const S=a.secs,has=S.some(s=>(s.t||'').trim()||s.foto);
-    if(!has&&a.kind!=='diary'){page();title(a.title,a.sub);text('Halamannya masih kosong. Ketuk Sunting untuk mulai menulis.',{it:1,c:'s'});return done()}
-    if(a.kind==='narasi'){page();title(a.title,a.sub);let first=true;S.forEach((s,i)=>{if(s.ref||!s.t?.trim())return;sec=i;wi=0;body(s.t,{cap:first,lanjut:!first});if(first)p.sec=i;first=false;});
-      const r=S.findIndex(s=>s.ref);if(r>=0&&S[r].t?.trim()){sec=r;wi=0;page();text('Catatan rujukan',{fs:58*z,font:a.tf,wt:600,gap:6});rule();body(S[r].t,{nind:1,gap:fs*.35,fs:fs*.84})}}
-    else if(a.kind==='naskah'){page();title(a.title,[a.sub,(m=>m<1?'Kurang dari 1 menit':`Sekitar ${lama(m)}`)(minutes(a))].filter(Boolean).join('. '));S.forEach((s,i)=>{if(!s.t?.trim())return;sec=i;wi=0;if(y+fs*5>bot)page();if(s.h){y+=fs*.35;text(s.h,{font:'bersih',fs:fs*.84,wt:700,c:'ac',gap:4})}body(s.t,{nind:1,gap:fs*.42})})}
-    else if(a.kind==='diary'){if(!has){page();title(a.title,a.sub);text('Belum ada catatan. Ketuk Sunting untuk menulis hari ini.',{it:1,c:'s'});return done()}
+    if(!has&&a.kind!=='diary'){page();title(a.title,a.sub);text('Halamannya masih kosong. Ketuk Sunting untuk menulis.',{it:1,c:'s'});return done()}
+    if(a.kind==='tulisan'){page();title(a.title,a.sub);let awal=true;S.forEach((s,i)=>{if(!s.t?.trim())return;sec=i;wi=0;if(s.h){if(!awal){if(y+fs*6>bot)page();else y+=fs*.9}text(s.h,{fs:fs*1.3,font:a.tf,wt:600,lh:1.22,gap:fs*.35})}else if(!awal)y+=fs*.7;body(s.t,{cap:awal&&!s.h});awal=false})}
+    else if(a.kind==='diary'){if(!has){page();title(a.title,a.sub);text('Belum ada catatan. Ketuk Tulis hari ini.',{it:1,c:'s'});return done()}
       S.forEach((s,i)=>{if(!(s.t||'').trim()&&!s.foto)return;sec=i;wi=0;page();text(tgl(s.d,{weekday:'long'}),{font:a.tf,fs:74*z,wt:600,lh:1.15});text(tgl(s.d,{day:'numeric',month:'long',year:'numeric'}),{it:1,c:'s',gap:10});if(MOOD[s.m])p.it.push({k:'m',m:s.m,x:W-MX-104*z,y:top+8,z});rule();
         if(s.foto){const w=TW,h=Math.min(w/s.foto.a,H*.42);p.it.push({k:'f',id:s.foto.id,x:MX,y,w,h});y+=h+fs*.7}body(s.t)})}
     else if(a.kind==='bacaan'){S.forEach((s,i)=>{sec=i;wi=0;page();mulai[i]=pages.length-1;if(s.h){y=top+H*.05;text(s.h,{fs:(s.h.length>70?46:62)*z,font:a.tf,wt:600,lh:1.18,gap:10*z});rule()}body(s.t||'')});depan(S.filter(s=>s.h).length>1)}

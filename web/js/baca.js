@@ -1,7 +1,7 @@
-/* Cara membaca lain: menggulir dan mimbar. */
+/* Cara membaca lain: menggulir dan mode tampil. */
 function prose(host,a,o={}){const em=(p,t)=>{const e=t.replace(/\\\*/g,'\uE000'),q=e.split('*'),z=s=>s.replace(/\uE000/g,'*');if(q.length%2===0){p.textContent=z(e);return p}q.forEach((s,i)=>s&&p.append(i%2?el('em',{},z(s)):z(s)));return p},out=[],peta=[];
   const foto=(id,alt)=>{const im=el('img',{alt,loading:'lazy'});Store.foto(id).then(r=>{if(r)im.src=URL.createObjectURL(r.blob)});out.push(im)};
-  a.secs.forEach((s,i)=>{if(!(s.t||'').trim()&&!s.foto||o.noref&&s.ref)return;const h=a.kind==='diary'?tgl(s.d):a.kind==='buku'?s.h||`Bab ${i+1}`:s.ref?'Catatan rujukan':a.kind==='naskah'||a.kind==='bacaan'?s.h:'';if(h)out.push(el('h3',{},h));if(s.foto)foto(s.foto.id,'Foto '+h);let w=0;
+  a.secs.forEach((s,i)=>{if(!(s.t||'').trim()&&!s.foto||o.noref&&s.ref)return;const h=a.kind==='diary'?tgl(s.d):a.kind==='buku'?s.h||`Bab ${i+1}`:s.h||'';if(h)out.push(el('h3',{},h));if(s.foto)foto(s.foto.id,'Foto '+h);let w=0;
     for(const t of susunan(s.t)){if(t.blok){const b=el('figure',{className:'dalil '+t.blok});peta.push([b,s.id,w]);for(const l of t.urut){b.append(em(el('p',ARAB.test(l)?{dir:'rtl',lang:'ar'}:{}),l));w+=jumlah(l)}if(t.sumber){b.append(el('figcaption',{},t.sumber));w+=jumlah(t.sumber)}out.push(b);continue}const g=t.match(GAMBAR);if(g){foto(g[1],'Gambar');continue}if(t==='//'){out.push(el('p',{className:'jd','aria-label':'Jeda'},'•••'));continue}const sub=t.startsWith('## '),e=em(el(sub?'h4':'p',ARAB.test(t)?{dir:'rtl',lang:'ar'}:{}),sub?t.slice(3):t);peta.push([e,s.id,w]);w+=jumlah(t);out.push(e)}});
   if(!out.length)out.push(el('p',{},'Belum ada tulisan.'));host.replaceChildren(...out);return peta}
 

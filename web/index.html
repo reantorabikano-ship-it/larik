@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Larik</title>
-<meta name="description" content="Menulis narasi, naskah, diary, dan buku dalam satu rak, tanpa internet.">
+<meta name="description" content="Menulis cerita, pidato, diary, dan buku dalam satu rak, tanpa internet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#d0dbea">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
@@ -63,25 +63,30 @@ return{usai:usai,buka:function(){if(!s.isConnected)return Promise.resolve();if(s
 
 <section id="scroll" class="ui" inert aria-label="Baca menggulir"><div class="top"><button id="sBack" class="ic" data-i="kiri" aria-label="Kembali ke buku"></button><h2 id="sTitle"></h2></div><article id="sBody" tabindex="0"></article></section>
 
-<section id="mimbar" class="ui" inert aria-label="Mode mimbar">
-  <div class="top"><button id="mBack" class="ic" data-i="tutup" aria-label="Keluar dari mimbar"></button><h2 id="mTime" role="timer"></h2><button id="mSmall" class="ic" aria-label="Perkecil huruf">A</button><button id="mBig" class="ic" aria-label="Perbesar huruf">A</button></div>
+<section id="mimbar" class="ui" inert aria-label="Mode tampil">
+  <div class="top"><button id="mBack" class="ic" data-i="tutup" aria-label="Keluar dari mode tampil"></button><h2 id="mTime" role="timer"></h2><button id="mSmall" class="ic" aria-label="Perkecil huruf">A</button><button id="mBig" class="ic" aria-label="Perbesar huruf">A</button></div>
   <article id="mBody" tabindex="0"></article><i id="mLine" aria-hidden="true"></i>
   <div class="bot"><button id="mPlay" class="ic"></button><input id="mSpeed" type="range" min="70" max="180" step="5" aria-label="Kecepatan berjalan"><output id="mOut"></output></div>
 </section>
 
 <section id="editor" class="ui" inert aria-label="Menulis">
-  <div class="top"><button id="eBack" class="ic" data-i="kiri" aria-label="Selesai menulis"></button><h2 id="eTitle"></h2><button id="eUndo" class="ic" data-i="urung" aria-label="Urungkan"></button><button id="eRedo" class="ic" data-i="ulang" aria-label="Ulangi"></button><button id="eDone" class="pill">Selesai</button></div>
-  <div id="pager"><button id="ePrev" class="ic" data-i="kiri" aria-label="Bagian sebelumnya"></button><button id="eNum"></button><button id="eNext" class="ic" data-i="kanan" aria-label="Bagian berikutnya"></button></div>
-  <button id="ask"><span data-i="tanya"></span><span id="askT"></span></button>
-  <div id="sheetp"><input id="eHead" type="text" maxlength="80" autocomplete="off"><img id="eFoto" alt="Foto hari ini" hidden><textarea id="area" spellcheck="false" aria-label="Isi tulisan"></textarea><div id="quick"><span id="eCount"></span><button id="kSisip"><span data-i="petik"></span>Sisipkan</button><button id="kJeda">Jeda</button><button id="kMiring"><em>Miring</em></button></div></div>
-  <div id="tray"><div id="panel"></div><nav id="tabs"></nav></div>
+  <div class="top"><button id="eBack" class="ic" data-i="kiri" aria-label="Selesai menulis"></button><span id="eStat" role="status"></span><button id="eUndo" class="ic" data-i="urung" aria-label="Urungkan"></button><button id="eRedo" class="ic" data-i="ulang" aria-label="Ulangi" hidden></button><button id="eDone" class="pill">Selesai</button></div>
+  <div id="eScroll"><div id="eIsi"></div></div>
+  <div id="eAlat"><div id="eTanya" hidden><p id="askT" role="status"></p><button id="askX" class="ic" data-i="tutup" aria-label="Tutup pertanyaan"></button></div>
+    <div id="eBar"><button id="ask"><span data-i="tanya"></span><span id="askN">Beri saya pertanyaan</span></button><button id="kSisip" class="ic" data-i="petik" aria-label="Sisipkan kutipan, ayat, jeda, atau huruf miring"></button><button id="kGaya" class="ic" data-i="huruf" aria-label="Huruf dan kertas"></button></div></div>
 </section>
+<section id="babs" class="ui" inert aria-label="Susunan">
+  <div class="top"><button id="bBack" class="ic" data-i="kiri" aria-label="Selesai menyusun"></button><span class="sela"></span><button id="bDone" class="pill">Selesai</button></div>
+  <div id="bScroll"><input id="bJudul" type="text" maxlength="90" autocomplete="off" placeholder="Judul buku" aria-label="Judul buku"><h2 id="bNama">Urutan bagian</h2><div id="bCatat"></div><div id="bList"></div><button id="bBaru" class="cta alt"><span data-i="plus"></span><span>Bab baru</span></button><button id="bRak" class="txt">Masukkan tulisan dari rak</button><button id="bTutup" class="txt" hidden>Kembali ke lembar</button></div>
+</section>
+<section id="jadi" class="ui" inert aria-labelledby="jH"><div id="jWrap"><canvas id="jCov" role="img" aria-label="Sampul tulisanmu"></canvas></div><h2 id="jH"></h2><p>Gambarnya dipilihkan dari judul. Ganti kapan saja kalau kurang cocok.</p><input id="jNama" class="field" type="text" maxlength="90" autocomplete="off" placeholder="Beri judul" aria-label="Judul"><button id="jOk" class="cta">Taruh di rak</button><button id="jUbah" class="txt">Ubah sampul</button></section>
 
 <div id="ink" aria-hidden="true" hidden><i></i></div>
 
 <dialog id="drawer" aria-label="Menu"><div id="dpage"></div></dialog>
-<dialog id="jenis" class="sh" aria-labelledby="jT"><div class="dh"><h2 id="jT">Mau menulis apa?</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="jList"></div></dialog>
-<dialog id="sheet" class="sh" aria-labelledby="shT"><div class="dh"><button id="shB" class="ic" data-i="kiri" aria-label="Ganti jenis"></button><h2 id="shT"></h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div>
+<dialog id="jenis" class="sh" aria-labelledby="jT"><div class="dh"><h2 id="jT">Mau menulis apa?</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="jList"></div><p class="note">Salah pilih tidak apa-apa, bisa diubah nanti.</p><button id="jn-impor" class="li"><span data-i="unduh"></span><span>Buka PDF atau Word untuk dibaca</span></button></dialog>
+<dialog id="kal" class="sh" aria-label="Pilih hari"><div class="dh"><button id="kJ"><span></span></button><button id="kMundur" class="ic" data-i="kiri" aria-label="Sebelumnya"></button><button id="kMaju" class="ic" data-i="kanan" aria-label="Berikutnya"></button><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="kB"></div><div id="kIntip"></div><button id="kBuka" class="cta"></button></dialog>
+<dialog id="sheet" class="sh" aria-labelledby="shT"><div class="dh"><h2 id="shT"></h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div>
   <div id="cwrap"><canvas id="cprev" aria-label="Pratinjau sampul"></canvas></div><div id="ctabs" role="tablist"></div><div id="cpane"></div><button id="ok" class="cta"></button></dialog>
 <dialog id="out" class="sh" aria-labelledby="oT"><div class="dh"><button id="oX" class="ic" data-i="kiri" aria-label="Kembali ke pilihan" hidden></button><h2 id="oT">Bagikan</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="oB"></div></dialog>
 <dialog id="arah" class="sh" tabindex="-1" aria-labelledby="aJ"><div class="dh"><h2 id="aJ">Ke mana?</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div>

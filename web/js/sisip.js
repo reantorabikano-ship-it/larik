@@ -7,7 +7,7 @@ const Sisip=(()=>{const $=i=>document.getElementById(i),dlg=$('sisip'),B=$('sB')
   const susun=()=>{const n=BLOK[d.jenis],s=sumber().replace(/[()\n]/g,' ').replace(/\s+/g,' ').trim();return[`[${n}]`,...(d.jenis==='kutipan'?[]:[bersih(d.arab)]),bersih(d.arti),s?`(${s})`:'',`[/${n}]`].filter(Boolean).join('\n')};
   const kata=(t,g)=>{$('sK').textContent=t;$('sK').classList.toggle('galat',!!g)};
   const area=(id,l,k,r,o={})=>{const t=el('textarea',{id,className:'field luas',rows:r,placeholder:l,'aria-label':l,value:d[k],oninput:()=>{d[k]=t.value;kata('')},...o});return t};
-  function isi(){const A=d.jenis;$('sT').replaceChildren(Seg('jns',{ayat:'Ayat',hadis:'Hadis',kutipan:'Kutipan'},A,k=>{d.jenis=k;isi()}));kata('');
+  function isi(){const A=d.jenis;$('sT').replaceChildren(Seg('jns',{kutipan:'Kutipan',ayat:'Ayat',hadis:'Hadis'},A,k=>{d.jenis=k;isi()}));kata('');
     const F=[];if(A!=='kutipan')F.push(area('sArab',A==='ayat'?'Tempel teks Arab ayatnya':'Tempel teks Arab hadisnya','arab',2,{dir:'rtl',lang:'ar',className:'field luas arab'}));
     F.push(area('sArti',A==='kutipan'?'Tulis kutipannya':'Artinya','arti',3));
     if(A==='ayat'){const s=el('select',{id:'sSurah',className:'field','aria-label':'Surah',onchange:()=>{d.surah=+s.value;kata(d.surah<0?'':`${SURAH[d.surah][0]} berisi ${SURAH[d.surah][1]} ayat.`)}},el('option',{value:-1},'Pilih surah'),...SURAH.map(([n],i)=>el('option',{value:i},`${i+1}. ${n}`)));s.value=d.surah;const n=el('input',{id:'sAyat',className:'field',type:'text',placeholder:'Ayat','aria-label':'Nomor ayat, misalnya 5 atau 5-6',value:d.ayat,maxLength:9,autocomplete:'off',oninput:()=>{d.ayat=n.value.replace(/\s/g,'').replace(/[–—]/g,'-');kata('')}});F.push(el('div',{className:'surah'},s,n))}
@@ -21,5 +21,5 @@ const Sisip=(()=>{const $=i=>document.getElementById(i),dlg=$('sisip'),B=$('sB')
   dlg.addEventListener('close',()=>{const x=d,f=selesai;B.replaceChildren();if(!jadi&&!x.lama&&(x.arab.trim()||x.arti.trim()))App.toast('Belum disisipkan','Lanjutkan',()=>buka(x,f))});
   // blok yang sudah ada dibaca kembali ke dalam kolomnya
   function baca(t){const b=susunan(t).find(x=>x.blok);if(!b)return null;const o={jenis:b.blok,arab:b.arab.join('\n'),arti:b.arti.join('\n'),sumber:b.sumber,surah:-1,ayat:'',lama:true};if(b.blok==='ayat'){const m=b.sumber.match(/^QS\.?\s+(.+?)(?::\s*([\d-]+))?$/i);if(m){const i=SURAH.findIndex(([n])=>n.toLowerCase()===m[1].toLowerCase());if(i>=0){o.surah=i;o.ayat=m[2]||''}}}return o}
-  function buka(x,f){d=x||{jenis:'ayat',arab:'',arti:'',sumber:'',surah:-1,ayat:'',lama:false};selesai=f;jadi=false;$('sJ').textContent=d.lama?`Ubah ${d.jenis}`:'Sisipkan';$('sOk').textContent=d.lama?'Simpan perubahan':'Sisipkan ke tulisan';$('sHapus').hidden=!d.lama;useFonts([],true);isi();dlg.showModal()}
+  function buka(x,f){d=x||{jenis:'kutipan',arab:'',arti:'',sumber:'',surah:-1,ayat:'',lama:false};selesai=f;jadi=false;$('sJ').textContent=d.lama?`Ubah ${d.jenis}`:'Sisipkan';$('sOk').textContent=d.lama?'Simpan perubahan':'Sisipkan ke tulisan';$('sHapus').hidden=!d.lama;useFonts([],true);isi();dlg.showModal()}
   return{buka,baca}})();
