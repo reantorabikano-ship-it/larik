@@ -19,6 +19,8 @@ const Ide=(()=>{const $=i=>document.getElementById(i),dlg=$('laci'),B=$('iBadan'
   $('iK').onclick=back;
   // yang sudah diketik tidak pernah hilang: menutup laci menyimpannya sebagai ide
   dlg.addEventListener('close',async()=>{const v=$('iBaru')?.value||'';if(kini&&!kini.kembali&&!kini.t.trim())await buang(kini);kini=null;if(v.trim()){draf('');await tambah(v);App.toast('Ide disimpan di laci')}B.replaceChildren()});
+  // dibuka dari pintasan: papan ketik baru bisa muncul setelah jendela aplikasinya aktif
+  addEventListener('focus',()=>{const t=$('iBaru');if(dlg.open&&t&&document.activeElement===t){t.blur();t.focus()}});
   function buka(){utama();dlg.showModal();$('iBaru').focus()}
   $('ide').onclick=()=>{$('menu').hidden=true;buka()};
   return{muat:async()=>{await muat();tanda()},buka,tambah,buang,back,get semua(){return L},async terima(t){if(t){await tambah(t);App.toast('Disimpan ke Laci ide','Lihat',()=>{if(!dlg.open)buka()})}else if(App.mode==='rak'&&!document.querySelector('dialog[open]'))buka()},async gabung(l){let n=0;for(const i of l||[])if(i&&typeof i.t==='string'&&i.t.trim()&&!L.some(z=>z.id===i.id)){await Store.put('ide',{id:/^[a-z0-9]{4,40}$/i.test(i.id)?i.id:uid(),t:i.t.slice(0,20000),at:+i.at||Date.now()});n++}await muat();tanda();return n}}})();
