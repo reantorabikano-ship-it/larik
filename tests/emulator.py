@@ -44,7 +44,7 @@ try:
   for _ in range(3): klik('#iGo');time.sleep(.7)
   time.sleep(1);shot('02-rak');cek('jarak bilah status',js("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))>10"));cek('huruf dari dalam APK',js("document.fonts.check('16px Lora')&&document.fonts.check('16px \"DM Sans\"')"))
   for i in range(4):
-    klik('#hero .cov');wait("App.mode==='baca'&&!Book.busy");js("window.BJ=0;if(!window.B0){window.B0=Bunyi.jatuh;Bunyi.jatuh=(k,x)=>{BJ++;B0(k,x)}}0");js('Book.go(1)');time.sleep(1);wait('!Book.busy');cek('bunyi halaman sekali per balikan',js('BJ')==1,js('[BJ,Bunyi.jeda]'))
+    klik('#hero .cov');wait("App.mode==='baca'&&!Book.busy");js("window.BJ=0;if(!window.B0){window.B0=Bunyi.jatuh;Bunyi.jatuh=(k,x)=>{BJ++;B0(k,x)}}0");J=js('Book.can(1)');js('Book.go(1)');time.sleep(1);wait('!Book.busy');cek('bunyi halaman sekali per balikan',js('BJ')==(J!='pan'),J,js('[BJ,Bunyi.jeda]'))
     if not i: shot('03-baca')
     kembali();wait("App.mode==='rak'")
   cek('buka tutup 4x lewat tombol kembali',js("App.mode==='rak'"))
@@ -104,16 +104,17 @@ try:
   # 0x4000 = TYPE_TEXT_FLAG_CAP_SENTENCES
   T=re.findall(r'inputType=0x([0-9a-f]+)',sh('adb shell dumpsys input_method'));cek('papan ketik diminta memakai kapital awal kalimat',any(int(x,16)&0x4000 for x in T),T[:4]);klik('#eUndo');time.sleep(.6);cek('jam bisa diurungkan',not js(f"/\\d\\d\\.\\d\\d\\n$/.test({A}.value)"));js("document.activeElement.blur()");time.sleep(.8);klik('#kePeta');time.sleep(1);cek('kalender diary',js("document.getElementById('kal').open&&document.querySelectorAll('.hr.ada').length>0"));shot('23-kalender');kembali();cek('kembali menutup kalender dulu',js("!document.getElementById('kal').open&&App.mode==='tulis'"))
   # dua foto dipilih sekaligus dari pemilih foto Android, masuk ke tempat kursor
-  for k in 'ab': sh(f'adb shell screencap -p /sdcard/Pictures/{k}.png');time.sleep(1.2)
+  for k in 'ab': sh(f'adb shell "screencap -p /sdcard/Download/{k}.tmp && mv /sdcard/Download/{k}.tmp /sdcard/Pictures/{k}.png"');time.sleep(1.2) # dipindah setelah utuh, supaya ukurannya tercatat benar
   sh('adb shell content call --uri content://media --method scan_volume --arg external_primary');time.sleep(2)
   def layar(): sh('adb shell uiautomator dump /sdcard/u.xml',25);return [(t,d,c,*map(int,re.findall(r'\d+',b))) for t,c,d,b in re.findall(r'<node [^>]*?text="([^"]*)"[^>]*?class="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="([^"]*)"',sh('adb shell cat /sdcard/u.xml'))]
   tap=lambda n:(sh(f'adb shell input tap {(n[3]+n[5])//2} {(n[4]+n[6])//2}'),time.sleep(1.2))
   js("(t=>{t.focus();t.value='Atas bawah';t.dispatchEvent(new Event('input'));t.selectionStart=t.selectionEnd=5})(document.querySelector('.ar'))");klik('#kFoto');time.sleep(4);shot('24-pemilih')
+  js("window.GF=[];if(!window.C0){window.C0=createImageBitmap;window.createImageBitmap=(f,...z)=>C0(f,...z).catch(async e=>{GF.push([e.name,e.message,f.size,await f.arrayBuffer().then(b=>b.byteLength,x=>x.name)]);throw e})}0")
   U=layar();F=[n for n in U if re.search(r'Photo taken|Media item|Foto',n[1])][:2]
   for n in F: tap(n)
   A=[n for n in layar() if re.match(r'(Add|Done|Select|Tambah|Selesai)',n[0])]
   if A: tap(A[-1])
-  cek('dua foto masuk di kursor',wait("document.querySelectorAll('.gbr').length===2",15),js(f"(s=>s&&s.t.replace(/gambar:\\w+/g,'g'))({D}.secs.find(s=>s.d===hari()))"),'' if len(F)==2 and A else [n[:2] for n in U if n[0] or n[1]][:25]);time.sleep(1);shot('25-foto')
+  cek('dua foto masuk di kursor',wait("document.querySelectorAll('.gbr').length===2",15),js(f"(s=>s&&s.t.replace(/gambar:\\w+/g,'g'))({D}.secs.find(s=>s.d===hari()))"),'' if len(F)==2 and A else [n[:2] for n in U if n[0] or n[1]][:25],js('JSON.stringify(GF)'),sh('adb shell ls -l /sdcard/Pictures'));time.sleep(1);shot('25-foto')
   if js("!document.hasFocus()"): kembali()
   klik('#eDone');wait("App.mode==='baca'&&!Book.busy");kembali();wait("App.mode==='rak'")
   js(f"Gembok.buat({D},()=>0)");time.sleep(1);shot('18-kunci')

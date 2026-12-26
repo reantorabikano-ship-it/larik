@@ -16,8 +16,7 @@ const Store=(()=>{
   const bmp=new Map;
   function bitmap(id){if(!id)return Promise.resolve(null);if(bmp.has(id))return bmp.get(id);const p=foto(id).then(r=>r?createImageBitmap(r.blob):null).catch(()=>null);bmp.set(id,p);p.then(b=>b||bmp.delete(id));if(bmp.size>16)bmp.delete(bmp.keys().next().value);return p}
   // foto dikecilkan dulu supaya penyimpanan HP tidak cepat penuh
-  async function addPhoto(f){// foto dari pemilih Android kadang belum siap dibaca sesaat setelah pemilihnya ditutup, jadi dicoba sekali lagi
-    const baca=()=>createImageBitmap(f,{imageOrientation:'from-image'}),b=await baca().catch(()=>new Promise(r=>setTimeout(r,400)).then(baca)),k=Math.min(1,1600/Math.max(b.width,b.height)),c=mk(b.width*k,b.height*k),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();
+  async function addPhoto(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=mk(b.width*k,b.height*k),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();
     const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),v={id:uid(),blob,w:c.width,h:c.height};await put('foto',v);return{id:v.id,a:v.w/v.h}}
   // foto yang tidak dipakai karya mana pun dibuang saat aplikasi dibuka
   async function sweep(list){const used=new Set;for(const a of list){fotoDi(a).forEach(i=>used.add(i));if(a.berkas)used.add(a.berkas)}for(const n of['foto','berkas'])for(const k of await keys(n))if(!used.has(k))await del(n,k);for(const c of await all('sampul'))if(!list.some(a=>a.id===c.id))await del('sampul',c.id)}
