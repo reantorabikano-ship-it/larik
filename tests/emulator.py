@@ -99,7 +99,10 @@ try:
   # ayat dan diary tersandi
   js("(async()=>{const a=App.list().find(a=>a.title==='Uji di Android');a.secs[0].t='Pembuka.\\n[Ayat]\\nفَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\\nMaka sesungguhnya bersama kesulitan ada kemudahan.\\n(QS Asy-Syarh: 5)\\n[/Ayat]\\nPenutup.';await Store.put('karya',await Kunci.simpan(a));App.open(a)})()");wait("App.mode==='baca'&&!Book.busy");time.sleep(1);cek('huruf Arab dari dalam APK',js("document.fonts.check('20px \"Larik Arab\"')"));shot('17-ayat');kembali();wait("App.mode==='rak'")
   D="App.list().find(a=>a.kind==='diary')"
-  js(f"App.tulis({D})");wait("App.mode==='tulis'");time.sleep(1);shot('22-diary');klik('#kePeta');time.sleep(1);cek('kalender diary',js("document.getElementById('kal').open&&document.querySelectorAll('.hr.ada').length>0"));shot('23-kalender');kembali();cek('kembali menutup kalender dulu',js("!document.getElementById('kal').open&&App.mode==='tulis'"))
+  js(f"App.tulis({D})");wait("App.mode==='tulis'");time.sleep(1);shot('22-diary')
+  A="[...document.querySelectorAll('.ar')].at(-1)";js(f"(t=>{{t.focus();t.selectionStart=t.selectionEnd=t.value.length}})({A})");time.sleep(1.5);klik('#kJam');time.sleep(.8);cek('jam masuk di awal paragraf',js(f"/(^|\\n)\\d\\d\\.\\d\\d\\n$/.test({A}.value)"),js(f"{A}.value.slice(-12)"));shot('28-jam')
+  # 0x4000 = TYPE_TEXT_FLAG_CAP_SENTENCES
+  T=re.findall(r'inputType=0x([0-9a-f]+)',sh('adb shell dumpsys input_method'));cek('papan ketik diminta memakai kapital awal kalimat',any(int(x,16)&0x4000 for x in T),T[:4]);klik('#eUndo');time.sleep(.6);cek('jam bisa diurungkan',not js(f"/\\d\\d\\.\\d\\d\\n$/.test({A}.value)"));js("document.activeElement.blur()");time.sleep(.8);klik('#kePeta');time.sleep(1);cek('kalender diary',js("document.getElementById('kal').open&&document.querySelectorAll('.hr.ada').length>0"));shot('23-kalender');kembali();cek('kembali menutup kalender dulu',js("!document.getElementById('kal').open&&App.mode==='tulis'"))
   # dua foto dipilih sekaligus dari pemilih foto Android, masuk ke tempat kursor
   for k in 'ab': sh(f'adb shell screencap -p /sdcard/Pictures/{k}.png');time.sleep(1.2)
   sh('adb shell content call --uri content://media --method scan_volume --arg external_primary');time.sleep(2)

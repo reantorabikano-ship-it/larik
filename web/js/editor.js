@@ -48,18 +48,18 @@ const Editor=(()=>{
     const o=susunan(v).find(z=>z.blok);if(!o){b.append(el('small',{},'Sisipan kosong'));b.onclick=hapusKartu;return b}
     b.classList.add(o.blok);b.setAttribute('aria-label',`Ubah ${o.blok}: ${(o.arti[0]||o.sumber||'').slice(0,60)}`);for(const l of o.urut)b.append(ARAB.test(l)?el('p',{dir:'rtl',lang:'ar'},l):el('p',{},l.replace(/\*/g,'')));if(o.sumber)b.append(el('small',{},o.sumber));
     b.onclick=()=>Sisip.buka(Sisip.baca(v),n=>{if(!w.isConnected||!w.P[k]?.b)return;if(!n)return hapusKartu();const P=[...w.P];P[k]={b:n};w.susun(P);touch()});return b}
-  function teksDi(s,x,w,k){const satu=w.P.length<2,t=el('textarea',{className:'ar',spellcheck:false,rows:1,placeholder:satu?x.ph||'':'','aria-label':x.label||'Isi',value:w.P[k].t});let n=t.value.length;
+  function teksDi(s,x,w,k){const satu=w.P.length<2,t=el('textarea',{className:'ar',spellcheck:false,autocapitalize:'sentences',rows:1,placeholder:satu?x.ph||'':'','aria-label':x.label||'Isi',value:w.P[k].t});let n=t.value.length;
     t.onkeydown=e=>{if(e.key==='Backspace'&&k&&!t.selectionStart&&!t.selectionEnd){e.preventDefault();t.previousElementSibling.focus()}};
     t.oninput=()=>{const v=t.value;w.P[k].t=v;if(v.search(KARTU)>=0)setTimeout(()=>{if(t.isConnected&&t.value.search(KARTU)>=0){w.susun([...w.P],k+2);touch()}});s.t=satukan(w.P);t.classList.toggle('berarab',ADA.test(v));tumbuh(t,v.length<n);n=v.length;if(t.selectionEnd===v.length)kelihatan(t);touch(true)};
     t.onfocus=()=>{fokus={t,s,w,k};if(a.kind==='tulisan')i=Math.max(0,a.secs.indexOf(s))};t.classList.toggle('berarab',ADA.test(t.value));t.style.font=fontCss(a.bf||'klasik',18*(FS[a.fs]||FS.sedang)[1]/46);t.style.lineHeight='';return t}
   const kelihatan=t=>{const r=t.getBoundingClientRect(),g=gul.getBoundingClientRect(),d=r.bottom-(g.bottom-28);if(d>0)gul.scrollTop+=d};
-  function judul(k,v,ph,f,lanjut){const t=el('textarea',{className:k,rows:1,maxLength:k==='jd'?90:120,placeholder:ph,'aria-label':ph.split(',')[0],value:v,spellcheck:false,autocomplete:'off'});t.style.fontFamily=FONT[a.tf||'klasik'][1]+',"Larik Arab Isi",sans-serif';
+  function judul(k,v,ph,f,lanjut){const t=el('textarea',{className:k,rows:1,maxLength:k==='jd'?90:120,placeholder:ph,'aria-label':ph.split(',')[0],value:v,spellcheck:false,autocapitalize:'sentences',autocomplete:'off'});t.style.fontFamily=FONT[a.tf||'klasik'][1]+',"Larik Arab Isi",sans-serif';
     t.oninput=()=>{if(t.value.includes('\n'))t.value=t.value.replace(/\s*\n\s*/g,' ');tumbuh(t,true);f(t.value);touch(true)};t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();lanjut?.()}};return t}
   const titik=f=>{const b=el('button',{className:'ic ttk','aria-label':'Pilihan '+nama()});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3.200"/></svg>';b.onclick=()=>App.pilih(b,f());return b};
   const mi=(ic,t,f)=>el('button',{role:'menuitem',className:'mi',onclick:()=>{$('menu').hidden=true;f()}},Icon(ic),t);
 
   /* ---- lembar ---- */
-  function lembar(anim){const T=[];cs=diary()?cs:a.secs[i=clamp(i,0,a.secs.length-1)];warna();fokus=null;
+  function lembar(anim){const T=[];cs=diary()?cs:a.secs[i=clamp(i,0,a.secs.length-1)];warna();fokus=null;$('kJam').hidden=!diary();
     if(diary())T.push(kopHari());
     else if(buku()){const h=judul('jb',cs.h||'','Judul bab',v=>cs.h=v,()=>ar.fokus()),ar=kolom(cs,{ph:'Tulis di sini',label:'Isi bab'});
       T.push(el('button',{className:'peta',id:'kePeta','aria-label':`Bab ${i+1} dari ${a.secs.length}. Buka daftar bab`,onclick:()=>daftar('lembar')},`Bab ${i+1} dari ${a.secs.length}`,Icon('turun')),el('div',{className:'jrow'},h,titik(()=>[mi('daftar','Urutkan bab',()=>daftar('lembar')),...(a.secs.length>1?[mi('tutup','Hapus bab',()=>hapus(i))]:[])])),ar);
@@ -129,7 +129,9 @@ const Editor=(()=>{
   function kutip(jenis){const{t,w,k}=tulis(),v=t.value,s=t.selectionStart,e=t.selectionEnd;t.blur();
     const pasang=x=>{if(!t.isConnected||!x)return;const P=[...w.P];P.splice(k,1,{t:v.slice(0,s).replace(/\s+$/,'')},{b:x},{t:v.slice(e).replace(/^\s+/,'')});w.susun(P,k+2);touch();kelihatan(w.children[k+2])},lembar=()=>Sisip.buka({jenis,arab:'',arti:v.slice(s,e),sumber:'',surah:-1,ayat:'',lama:false},pasang);
     if(jenis==='ayat'&&s===e)Quran.buka(null,r=>pasang(Sisip.blok(r)),lembar);else lembar()}
-  for(const id of['kSisip','kFoto','ask','askX'])$(id).onpointerdown=e=>e.preventDefault();
+  for(const id of['kJam','kSisip','kFoto','ask','askX'])$(id).onpointerdown=e=>e.preventDefault();
+  // jam di barisnya sendiri: tetap teks biasa, dan papan ketik memulai baris sesudahnya dengan huruf kapital
+  $('kJam').onclick=()=>{const{t}=tulis();sisip((/(^|\n)$/.test(t.value.slice(0,t.selectionStart))?'':'\n')+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'\n')};
   $('kSisip').onclick=()=>{const{t}=tulis();App.pilih($('kSisip'),[mi('petik','Kutipan',()=>kutip('kutipan')),mi('ayat','Ayat',()=>kutip('ayat')),mi('lampu','Hadis',()=>kutip('hadis')),mi('jeda3','Tanda jeda',()=>sisip((/(^|\n)$/.test(t.value.slice(0,t.selectionStart))?'':'\n')+'//\n')),mi('miring','Huruf miring',()=>sisip('*','*'))])};
   $('kGaya').onclick=()=>{document.activeElement?.blur?.();if(ht)commit();App.aturTampil(a,()=>{touch();const y=gul.scrollTop;lembar();gul.scrollTop=y})};
 

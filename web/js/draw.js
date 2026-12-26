@@ -139,7 +139,7 @@ function parse(t){t=t.replace(/\\\*/g,'\uE000');const n=(t.match(/\*/g)||[]).len
 const paras=t=>(t||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
 // jumlah kata sebuah paragraf menurut penata halaman: dipakai sebagai alamat pita, hasil cari, dan tempat baca
 /* Blok ayat, hadis, dan kutipan: diapit [Ayat] dan [/Ayat]. Isinya baris Arab, arti, lalu sumber di dalam kurung. */
-const BLOK={ayat:'Ayat',hadis:'Hadis',kutipan:'Kutipan'},BUKA=/^\[(Ayat|Hadis|Kutipan)\]$/i,TANDA=/^\[\/?(Ayat|Hadis|Kutipan)\]$/i,SUMBER=/^\((.+)\)$/;
+const BLOK={ayat:'Ayat',hadis:'Hadis',kutipan:'Kutipan'},BUKA=/^\[(Ayat|Hadis|Kutipan)\]$/i,TANDA=/^\[\/?(Ayat|Hadis|Kutipan)\]$/i,SUMBER=/^\((.+)\)$/,JAM=/^([01]?\d|2[0-3])[.:][0-5]\d$/; // JAM: baris diary yang isinya hanya jam
 function susunan(t){const P=paras(t),o=[];for(let i=0;i<P.length;i++){const m=P[i].match(BUKA);if(m){const j=m[1].toLowerCase(),z=P.findIndex((p,k)=>k>i&&TANDA.test(p));if(z>i&&P[z].toLowerCase()===`[/${j}]`){const L=P.slice(i+1,z),b={blok:j,arab:[],arti:[],sumber:''};if(L.length>1&&SUMBER.test(L.at(-1)))b.sumber=L.pop().match(SUMBER)[1];for(const l of L)(ARAB.test(l)?b.arab:b.arti).push(l);
       // urutan kata tetap mengikuti urutan penulisannya, supaya pita dan pencarian tepat
       b.urut=L;if(L.length||b.sumber){o.push(b);i=z;continue}i=z;continue}}o.push(P[i])}return o}
@@ -179,7 +179,7 @@ const Tata=(()=>{
       y+=pad*.75;if(muat)y=Math.max(y,awal+H0);for(let k=k0;k<pages.length;k++){const a0=k===k0?awal:top-pad*.6,b0=k===pages.length-1?y:bot+pad*.3;pages[k].it.push({k:'b',x:MX,y:a0,w:TW,h:b0-a0,r:fs*.42})}y+=fs*.55};
     const body=(t,o={})=>{let w=0,sub=false;susunFoto(t).forEach((s,i)=>{const w0=w;
       if(s.foto){for(const B of jajar(s.foto)){const sl=fs*.3,n=B.reduce((n,f)=>n+f[1],0),L=TW-sl*(B.length-1),h=Math.max(fs,Math.min(L/n,(bot-top)*(B.length>1?.46:.62)));wi=w0;room(h+fs*.2);let x=MX+(L-h*n)/2;for(const[id,r]of B){const gw=Math.min(TW,h*r);p.it.push({k:'f',id,x,y:y+fs*.2,w:gw,h:gw/r});x+=gw+sl}y+=h+sl}y+=fs*.5;sub=true;return}if(s.blok){for(const l of s.urut)w+=jumlah(l);if(s.sumber)w+=jumlah(s.sumber);blok(s,w0);sub=true;return}w+=jumlah(s);
-      if(s.startsWith('## ')){wi=w0;const f=fs*1.16;if(p&&y>top+1){if(y+f*4.6>bot)page();else y+=fs*.7}text(s.slice(3),{fs:f,font:a.tf,wt:600,lh:1.25,gap:fs*.3,w0});sub=true;return}const awal=sub;sub=false;if(s==='//'){room(fs*1.5);p.it.push({k:'j',x:W/2,y:y+fs*.7});y+=fs*1.5}else if(ARAB.test(s)){y+=fs*.25;arab(s,w0);y+=fs*.35;sub=true}else text(s,{w0,ind:(i||o.lanjut)&&!o.nind&&!awal?fs*1.15:0,gap:o.gap,cap:o.cap&&!i,fs:o.fs})})};
+      if(s.startsWith('## ')){wi=w0;const f=fs*1.16;if(p&&y>top+1){if(y+f*4.6>bot)page();else y+=fs*.7}text(s.slice(3),{fs:f,font:a.tf,wt:600,lh:1.25,gap:fs*.3,w0});sub=true;return}if(a.kind==='diary'&&JAM.test(s)){if(p&&y>top+1)y+=fs*.35;wi=w0;room(fs*4.4);text(s,{w0,font:'bersih',fs:fs*.74,wt:600,lh:1.5,c:'ac'});sub=true;return}const awal=sub;sub=false;if(s==='//'){room(fs*1.5);p.it.push({k:'j',x:W/2,y:y+fs*.7});y+=fs*1.5}else if(ARAB.test(s)){y+=fs*.25;arab(s,w0);y+=fs*.35;sub=true}else text(s,{w0,ind:(i||o.lanjut)&&!o.nind&&!awal?fs*1.15:0,gap:o.gap,cap:o.cap&&!i,fs:o.fs})})};
     const rule=()=>{p.it.push({k:'g',x:MX,y:y+8*z,z});y+=44*z};
     const title=(t,s)=>{y=top+38*U;text(t||NOTITLE,{fs:86*z,font:a.tf,wt:600,lh:1.14,gap:8});if(s)text(s,{it:1,fs:fs*.95,gap:18,c:'s'});else y+=14;rule()};
     const S=a.secs,has=S.some(s=>(s.t||'').trim()||s.foto);
