@@ -79,16 +79,16 @@ public class MainActivity extends ComponentActivity {
     private final ActivityResultLauncher<String[]> dokumen =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::deliver);
 
-    private void deliver(Uri u) {
-        ValueCallback<Uri[]> to = waiting;
-        waiting = null;
-        if (to != null) to.onReceiveValue(u == null ? null : new Uri[]{u});
-    }
+    /** Berkas yang terakhir dipilih. WebView kadang menolak membacanya, jadi halaman web bisa memintanya lewat sini. */
+    private volatile Uri[] dipilih = {};
+
+    private void deliver(Uri u) { deliverAll(u == null ? null : Collections.singletonList(u)); }
 
     private void deliverAll(List<Uri> u) {
         ValueCallback<Uri[]> to = waiting;
         waiting = null;
-        if (to != null) to.onReceiveValue(u == null || u.isEmpty() ? null : u.toArray(new Uri[0]));
+        if (u != null) dipilih = u.toArray(new Uri[0]);
+        if (to != null) to.onReceiveValue(u == null || u.isEmpty() ? null : dipilih);
     }
 
     private void take(Intent i) {
@@ -115,9 +115,8 @@ public class MainActivity extends ComponentActivity {
         web.evaluateJavascript("window.larikMasuk&&App.siap&&larikMasuk()", null);
     }
 
-    private WebResourceResponse serve() {
+    private WebResourceResponse serve(Uri u) {
         try {
-            Uri u = berkas;
             InputStream in = u == null ? null : getContentResolver().openInputStream(u);
             if (in != null) return new WebResourceResponse("application/octet-stream", null, in);
         } catch (IOException | RuntimeException e) { Log.w("Larik", "tidak bisa membuka kiriman", e); }
@@ -159,7 +158,14 @@ public class MainActivity extends ComponentActivity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                return SITE.equals(u.getHost()) && "/masuk/berkas".equals(u.getPath()) ? serve() : loader.shouldInterceptRequest(u);
+                if (SITE.equals(u.getHost()) && "/masuk/berkas".equals(u.getPath())) return serve(berkas);
+                if (SITE.equals(u.getHost()) && "/masuk/foto".equals(u.getPath())) {
+                    Uri[] d = dipilih;
+                    int i;
+                    try { i = Integer.parseInt(String.valueOf(u.getQueryParameter("i"))); } catch (NumberFormatException e) { i = -1; }
+                    return serve(i >= 0 && i < d.length ? d[i] : null);
+                }
+                return loader.shouldInterceptRequest(u);
             }
             // tautan sumber dibuka di peramban, dan hanya bila diketuk
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {

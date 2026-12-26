@@ -12,6 +12,8 @@ const Host=(()=>{const H=window.LarikHost;let answer=null;
     async copy(t){if(H)return H.copy(t);await navigator.clipboard.writeText(t)},
     awake(on){H?.awake(on)},
     bar(light,color){H?.bar(light,color)},
+    // foto ke-i yang baru dipilih, dibaca langsung oleh Android. Dipakai bila WebView menolak membacanya
+    async foto(i){if(!H)throw Error('foto');const r=await fetch(`masuk/foto?i=${i}&t=${Date.now()}`);if(!r.ok)throw Error('foto');return r.blob()},
     // teks yang dibagikan dari aplikasi lain. Kosong berarti pintasan Catat ide; null berarti tidak ada
     teks(){const t=H?.incomingText?.();return typeof t==='string'?t:null},
     incoming(){return H?.incoming()?fetch('masuk/berkas?'+Date.now()).then(r=>{if(!r.ok)throw Error('bukan');return r.blob()}).then(b=>new File([b],H.incomingName?.()||'')):null}}})();
