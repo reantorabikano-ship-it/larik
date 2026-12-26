@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/dmsans.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script>/* tema dipasang sebelum layar digambar supaya tidak berkedip */
-var Prefs=(function(){var d={tema:'tinta',mode:'auto',tempo:'sedang',getar:true,urut:'sendiri',saring:'semua',wpm:115,mbesar:34,gaya:'sorotan',pembuka:true,kenal:false};try{Object.assign(d,JSON.parse(localStorage.getItem('larik.set')||'{}'))}catch(e){}
+var Prefs=(function(){var d={tema:'tinta',mode:'auto',tempo:'sedang',getar:true,bunyi:true,urut:'sendiri',saring:'semua',wpm:115,mbesar:34,gaya:'sorotan',pembuka:true,kenal:false};try{Object.assign(d,JSON.parse(localStorage.getItem('larik.set')||'{}'))}catch(e){}
 var r=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 d.dark=function(){return d.mode==='auto'?(r.dataset.theme?r.dataset.theme==='dark':mq.matches):d.mode==='gelap'};
 d.apply=function(){r.dataset.mode=d.dark()?'dark':'light';r.dataset.tema=d.tema};
@@ -109,6 +109,7 @@ try{new Function('var a;a??=1;a?.b')()}catch(e){var sp=document.getElementById('
 <script defer src="js/host.js"></script>
 <script defer src="js/store.js"></script>
 <script defer src="js/draw.js"></script>
+<script defer src="js/bunyi.js"></script>
 <script defer src="js/book.js"></script>
 <script defer src="js/ui.js"></script>
 <script defer src="js/contoh.js"></script>

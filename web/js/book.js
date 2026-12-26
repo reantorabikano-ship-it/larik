@@ -79,7 +79,10 @@ const Book=(()=>{
   let raf=0,last=0;const anims=new Set;
   // hold: selama gambar sampul dan halaman belum lengkap, tidak ada yang digambar supaya bidang polos tidak sempat terlihat
   let hold=false;const dirty=()=>{if(!raf&&on&&!reel&&!hold)raf=requestAnimationFrame(tick)};
-  function tick(t){raf=0;const dt=Math.min(.034,last?(t-last)/1000:.016);last=t;const c0=cam;for(const a of[...anims])if(a(dt))anims.delete(a);camV=(cam-c0)/dt||0;draw();if(anims.size)dirty();else{last=0;if(pend.size){if(!g?.m)put(pend.values().next().value);else setTimeout(dirty,60)}}}
+  function tick(t){raf=0;const dt=Math.min(.034,last?(t-last)/1000:.016);last=t;const c0=cam;for(const a of[...anims])if(a(dt))anims.delete(a);camV=(cam-c0)/dt||0;gesek(t);draw();if(anims.size)dirty();else{last=0;if(pend.size){if(!g?.m)put(pend.values().next().value);else setTimeout(dirty,60)}}}
+  // desir mengikuti lembar yang paling cepat, baik ditarik jari maupun jatuh sendiri
+  let tg=0;function gesek(t){const dt=clamp((t-tg)/1000,.004,.05);tg=t;if(reel)return;let v=0,x=0;for(const l of leaves){const w=Math.abs(l.F.x-(l.bx??l.F.x))/dt/PW;l.bx=l.F.x;if(w>v){v=w;x=l.F.x/PW}}if(!leaves.length&&on&&!lid&&!rear)v=Math.abs(camV)/PW*.5; // menggeser ke halaman sebelah: jauh lebih pelan
+    if(v>.05)Bunyi.desir(v,x)}
   const play=f=>{anims.add(f);dirty()};
   const tween=(ms,f)=>new Promise(r=>{let t=0;ms=calm.matches&&!reel?ms*.25:ms/tempo();play(dt=>{t+=dt*1000;const k=Math.min(1,t/ms);f(k);if(k===1){r();return true}})});
 
@@ -137,8 +140,8 @@ const Book=(()=>{
   // Melepas lembar: jatuh ke kiri atau ke kanan. Halaman langsung dianggap berpindah, jadi geseran berikutnya tidak perlu menunggu.
   function settle(l,left,o={}){const x1=left?-PW:PW,dist=Math.abs(x1-l.F.x),sg=Math.sign(x1-l.F.x)||1,x0=l.F.x,y0=l.F.y,k=++l.go;let v=clamp(l.v.x,-9,9);
     let T=(o.tap?reel?1.1:.85:Math.max(.17,.6*(dist/(2*PW))**.5))/pace1();if(v*sg>0)T=Math.max(.14,Math.min(T,2.3*dist/Math.abs(v)));else v*=.6;
-    const X=glide(x0,v,x1,.32*(x1-x0)/T,T),Y=glide(y0,clamp(l.v.y,-3,3),l.E.y,0,T);s=left?l.hi:l.lo;side=left?'L':'R';l.d=left?1:-1;change();let t=0;
-    return new Promise(r=>play(dt=>{if(l.go!==k||!leaves.includes(l)){r(false);return true}t+=dt;const px=l.F.x,py=l.F.y;l.F.x=clamp(X(t),-PW,PW);l.F.y=Y(t)-(o.tap?.17*Math.sin(PI*prog(l)):0);if(dt>0)l.v={x:(l.F.x-px)/dt,y:(l.F.y-py)/dt};follow(l);
+    const X=glide(x0,v,x1,.32*(x1-x0)/T,T),Y=glide(y0,clamp(l.v.y,-3,3),l.E.y,0,T);s=left?l.hi:l.lo;side=left?'L':'R';l.d=left?1:-1;change();let t=0,jatuh=reel;
+    return new Promise(r=>play(dt=>{if(l.go!==k||!leaves.includes(l)){r(false);return true}t+=dt;const px=l.F.x,py=l.F.y;l.F.x=clamp(X(t),-PW,PW);l.F.y=Y(t)-(o.tap?.17*Math.sin(PI*prog(l)):0);if(dt>0)l.v={x:(l.F.x-px)/dt,y:(l.F.y-py)/dt};follow(l);if(!jatuh&&T-t<=Bunyi.jeda+.016){jatuh=true;Bunyi.jatuh(clamp(.45+dist/(4*PW)),left?-1:1)}
       if(t>=T){leaves.splice(leaves.indexOf(l),1);if(camBy===l){camBy=null;if(!V.two&&Math.abs(shift)>.001)slide(side,camV);else{shift=0;cam=rest()}}if(!leaves.length)prep();r(true);return true}}))}
   function pan(to,v=0){side=to;camBy=null;shift=0;ease1.n++;const n=ease1.n,a=cam,b=rest(),d=b-a;change();if(v*d<0)v=0;let T=Math.max(.16,.4*Math.min(1,(Math.abs(d)/PW))**.4)/pace1();if(v)T=Math.max(.12,Math.min(T,2.6*Math.abs(d)/Math.abs(v)));const X=glide(a,v,b,0,T);let t=0;
     return new Promise(r=>play(dt=>{if(n!==ease1.n||camBy){r(false);return true}t+=dt;cam=X(t);if(t>=T){cam=b;r(true);return true}}))}
@@ -154,7 +157,7 @@ const Book=(()=>{
   async function swing(w,shut,soft,v=0){busy=true;const F=w==='front',o=F?(lid||={p:1}):(rear||={p:0}),a=o.p,b=F?(shut?0:1):(shut?1:0),c1=rest();await need(F?'c':'k');
     if(soft){const d=b-a;if(v*d<0)v=0;let T=Math.max(.22,.72*Math.abs(d)**.6)/pace1();if(v&&d)T=Math.max(.16,Math.min(T,2.4*Math.abs(d/v)));const X=glide(a,v,b,.3*d/T,T);let t=0;await new Promise(r=>play(dt=>{t+=dt;o.p=clamp(X(t));swingCam(w,o.p,c1);if(t>=T){r();return true}}))}
     else await tween(Math.max(240,950*Math.abs(b-a)),k=>{o.p=mix(a,b,inout(k));swingCam(w,o.p,c1)});
-    if(shut)face=F?'c':'k';else{face=null;if(F)lid=null;else rear=null;cam=rest()}busy=false;change();prep()}
+    Bunyi.jatuh(.7,F===shut?.6:-.6);if(shut)face=F?'c':'k';else{face=null;if(F)lid=null;else rear=null;cam=rest()}busy=false;change();prep()}
   let queued=0;
   const air=()=>leaves.length>0,still=async()=>{while(on&&(busy||air()||panning))await new Promise(r=>requestAnimationFrame(r))};
   let panning=0;const slide=(to,v)=>{panning++;return pan(to,v).finally(()=>panning--)};
@@ -211,7 +214,7 @@ const Book=(()=>{
     try{await Promise.all([tx.has('c')?0:need('c'),need(2*s),need(2*s-1)])}catch(e){hold=on=busy=false;lid=grid=null;cv.classList.remove('on');throw e}
     draw();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));hold=false;o.shown?.();
     const c1=rest();await tween(1350,k=>{grid.t=inout(k/.55);lid.p=inout((k-.34)/.66);if(!V.two)cam=mix(PW/2,c1,smooth((k-.45)/.55))});
-    lid=grid=null;busy=false;cam=c1;change();prep()}
+    Bunyi.jatuh(.7,-.6);lid=grid=null;busy=false;cam=c1;change();prep()}
   async function close(rect){queued=0;g=null;if(face==='k')await swing('back',false,true);busy=true;leaves=[];camBy=null;shift=0;const c0=cam,p0=face==='c'?0:1,cut=p0?.42:0;lid={p:p0};grid={rect,t:1};await need('c');
     await tween(p0?1050:620,k=>{lid.p=p0*(1-inout(k/.62));grid.t=1-inout((k-cut)/(1-cut));if(!V.two)cam=mix(c0,PW/2,smooth(k/.5))});
     on=false;busy=false;lid=grid=face=null;cv.classList.remove('on')}

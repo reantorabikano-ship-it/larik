@@ -44,7 +44,7 @@ try:
   for _ in range(3): klik('#iGo');time.sleep(.7)
   time.sleep(1);shot('02-rak');cek('jarak bilah status',js("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))>10"));cek('huruf dari dalam APK',js("document.fonts.check('16px Lora')&&document.fonts.check('16px \"DM Sans\"')"))
   for i in range(4):
-    klik('#hero .cov');wait("App.mode==='baca'&&!Book.busy");js('Book.go(1)');time.sleep(1);wait('!Book.busy')
+    klik('#hero .cov');wait("App.mode==='baca'&&!Book.busy");js("window.BJ=0;if(!window.B0){window.B0=Bunyi.jatuh;Bunyi.jatuh=(k,x)=>{BJ++;B0(k,x)}}0");js('Book.go(1)');time.sleep(1);wait('!Book.busy');cek('bunyi halaman sekali per balikan',js('BJ')==1,js('[BJ,Bunyi.jeda]'))
     if not i: shot('03-baca')
     kembali();wait("App.mode==='rak'")
   cek('buka tutup 4x lewat tombol kembali',js("App.mode==='rak'"))

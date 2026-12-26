@@ -52,6 +52,7 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 | `web/js/editor.js` | Lembar tulis, daftar bab, dan kalender diary |
 | `web/js/kunci.js` | Penyandian diary, kode pemulihan, dan lembar kunci |
 | `web/js/sisip.js` | Menyisipkan ayat, hadis, dan kutipan |
+| `web/js/bunyi.js` | Bunyi kertas, dibuat dari derau dan digerakkan kecepatan lembarnya |
 | `web/js/quran.js` | Pemilih ayat: daftar surah, pencarian, dan rentang ayat |
 | `web/quran/` | Teks Arab dan terjemahan, satu ayat per baris (`surah\|ayat\|teks`) |
 | `web/js/ide.js` | Laci ide |
