@@ -18,7 +18,7 @@ Di luar itu ada **Bacaan**: PDF, Word (.docx), atau teks yang diimpor untuk diba
 
 Semuanya punya sampul yang bisa diatur, riwayat Urungkan, simpan otomatis, pita penanda, pencarian, ekspor PDF, Word, dan gambar, serta cadangan satu berkas.
 
-**Ayat Al-Qur'an** bisa dipilih langsung dari dalam aplikasi: cari lewat nama surah, nomor seperti `94:5`, atau kata dalam artinya. Satu ayat atau beberapa ayat berurutan, tanpa internet.
+**Ayat Al-Qur'an** bisa dipilih langsung dari dalam aplikasi: cari lewat nama surah, nomor seperti `94:5`, atau kata dalam artinya. Satu ayat atau lebih, berurutan maupun berjauhan, tanpa internet.
 
 ## Memasang di HP
 
