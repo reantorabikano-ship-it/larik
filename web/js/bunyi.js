@@ -12,11 +12,11 @@ const Bunyi=(()=>{let c=null,derau,src,l1,l2,g,pan,ruang,istirahat=0,warna=0;con
       src.connect(saring('bandpass',2300,.6)).connect(new GainNode(c,{gain:.22})).connect(g);src.start(0,acak(0,4))}
     if(c.state!=='running')c.resume();clearTimeout(istirahat);istirahat=setTimeout(()=>c.suspend(),6000);return true}
   return{
-    // v: lebar halaman per detik, x: letak tepinya dari -1 (kiri) sampai 1 (kanan). Datang dan perginya landai, dan gerak cepat tidak dibuat jauh lebih keras
-    desir(v,x){if(!Prefs.bunyi||!siap())return;const t=c.currentTime,k=v/(v+1.1),f=(520+780*k)*(1+warna);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.62*k*k,t,.055);g.gain.setTargetAtTime(0,t+.06,.11);l1.frequency.setTargetAtTime(f,t,.07);l2.frequency.setTargetAtTime(f*1.25,t,.07);pan.pan.setTargetAtTime(x*.25,t,.08)},
+    // k: tenaga 0 sampai 1, x: letak tepinya dari -1 (kiri) sampai 1 (kanan). Datang dan perginya landai
+    desir(k,x){if(!Prefs.bunyi||!siap())return;const t=c.currentTime,f=(560+840*k)*(1+warna);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.46*k,t,.055-.04*k);g.gain.setTargetAtTime(0,t+.06,.11);l1.frequency.setTargetAtTime(f,t,.07);l2.frequency.setTargetAtTime(f*1.25,t,.07);pan.pan.setTargetAtTime(x*.25,t,.08)},
     // lembar rebah di tumpukannya: tepukan telapak tangan di sampul kain, tanpa ketukan
     jatuh(kuat,x){if(!Prefs.bunyi||!siap())return;const t=c.currentTime,s=new AudioBufferSourceNode(c,{buffer:derau,playbackRate:acak(.8,1.1)}),a=new GainNode(c,{gain:0}),p=new StereoPannerNode(c,{pan:x*.25});
-      a.gain.setTargetAtTime(kuat*acak(.52,.68),t,.014);a.gain.setTargetAtTime(0,t+.035,acak(.045,.07));s.connect(saring('bandpass',acak(290,400),.9)).connect(saring('lowpass',750)).connect(a).connect(p);p.connect(c.destination);p.connect(ruang);s.start(t,acak(0,4),.7);
+      a.gain.setTargetAtTime(kuat*acak(.8,1),t,.014);a.gain.setTargetAtTime(0,t+.035,acak(.045,.07));s.connect(saring('bandpass',acak(290,400),.9)).connect(saring('lowpass',550+400*kuat)).connect(a).connect(p);p.connect(c.destination);p.connect(ruang);s.start(t,acak(0,4),.7);
       warna=acak(-.14,.14);src.playbackRate.setTargetAtTime(acak(.8,1.1),t+.5,.05)},
     // jeda antara perintah dan bunyi yang terdengar, supaya pendaratan dimulai sedikit lebih awal
     get jeda(){return c?Math.min(.12,c.outputLatency||c.baseLatency||0):0}}
