@@ -1,0 +1,82 @@
+OK    APK tanpa izin internet
+OK    halaman siap tanpa internet
+Mozilla/5.0 (Linux; Android 14; Android SDK built for x86_64 Build/UE1A.230829.036.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
+OK    jarak bilah status
+OK    huruf dari dalam APK
+OK    bunyi halaman sekali per balikan leaf [1, 0.12]
+OK    bunyi halaman sekali per balikan pan [0, 0.12]
+OK    bunyi halaman sekali per balikan back [1, 0.12]
+OK    bunyi halaman sekali per balikan back [1, 0.12]
+OK    buka tutup 4x lewat tombol kembali
+OK    geser membalik halaman 0 -> 2 jeda bingkai tengah 117 ms
+OK    papan ketik menulis Kalimat pertama dari papan ketik
+OK    bilah alat di atas papan ketik 490.18182373046875 498.18182373046875
+OK    tulisan selamat setelah dimatikan paksa
+OK    draf menjadi tulisan bersampul
+OK    sampul langsung dari simpanan
+OK    bab diseret dengan jari Bab dua,Bab satu
+OK    sampul muncul setelah selesai
+OK    ketuk lima kali tetap satu
+OK    teks mimbar berjalan
+OK    PDF tersimpan total 812
+-rwxrwx--- 1 u0_a125 media_rw 825759 2026-12-26 06:14 Sambutan untuk Rara dan Dimas.pdf
+OK    kembali ke daftar bagikan
+berkas larik 1176
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/octet-stream flg=0x1 cmp=id.larik.app/.MainActivity }
+OK    berkas .larik masuk ke rak 6 6
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/pdf flg=0x1 cmp=id.larik.app/.MainActivity }
+OK    PDF dari luar terbuka untuk dibaca ["Sambutan untuk Rara dan Dimas","Sambutan untuk Rara dan Dimas.pdf",4,true,90]
+OK    halaman PDF asli tergambar
+OK    lompat ke halaman 3 2
+OK    pita tersimpan
+OK    Word ditulis dan dibaca ulang [True, 4]
+OK    info tampil
+OK    teks kiriman masuk laci
+OK    pintasan membuka laci
+OK    laci tidak tertutup papan ketik 498 {"x":0,"y":170.4829559326172,"width":393.0909118652344,"height":327.6988830566406,"top":170.4829559326172,"right":393.0909118652344,"bottom":498.1818389892578,"left":0}
+OK    daftar surah tampil
+OK    cari nomor ayat
+OK    ayat terambil {"surah":93,"ayat":"5-6","arab":"فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٦﴾","arti":"(5) Maka, sesungguhnya beserta kesulitan ada kemudahan. (6) Sesungguhnya beserta kesulitan ada kemudahan."}
+OK    pemilih tertutup
+OK    langsung ke nomor ayat
+OK    beberapa ayat terpilih Ayat 159, 161-163
+OK    kembali menutup pemilih
+OK    huruf Arab dari dalam APK
+OK    kalender diary
+OK    kembali menutup kalender dulu
+OK    dua foto masuk di kursor Atas
+[[g:0.474]]
+[[g:0.474]]
+bawah  [["InvalidStateError","The source image could not be decoded.",74685,"NotReadableError"]] total 160
+-rw-rw---- 1 u0_a125 media_rw 74685 2026-12-26 06:16 a.png
+-rw-rw---- 1 u0_a125 media_rw 74685 2026-12-26 06:16 b.png
+waktu berkas [["1000000021.png",74685,1798265789685],["1000000022.png",74685,1798265789653]] /sdcard/Pictures/a.png_2026-12-26 06:16:11.701329431 +0000 /sdcard/Pictures/b.png_2026-12-26 06:16:13.149329431 +0000
+OK    jam masuk di awal paragraf bawah
+06.16
+
+OK    papan ketik diminta memakai kapital awal kalimat ['0', '0', '0', '0']
+OK    jam bisa diurungkan
+OK    diary disandikan
+OK    isi diary tidak tersimpan terbuka
+OK    diary terbuka dengan PIN 4971 ms
+OK    tulisan versi lama utuh
+menata buku tebal: 92 ms, 682 halaman, 57600 kata
+OK    tidak ada galat 
+memori: TOTAL PSS:    91376            TOTAL RSS:   247224      TOTAL SWAP (KB):        0
+OK    tidak ada tutup paksa
+JUMLAH GAGAL: 0
+12-26 06:14:05.622  2867  2898 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 06:14:05.622  2867  2898 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/id.larik.app/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 06:14:05.626  2867  2898 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 06:14:25.028  2867  2933 E chromium: [ERROR:gles2_cmd_decoder.cc(10688)] [.WebGL-0x253a00831380]RENDER WARNING: there is no texture bound to the unit 1
+12-26 06:14:25.081  2867  2867 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x253a00831380]RENDER WARNING: there is no texture bound to the unit 1", source: https://appassets.androidplatform.net/index.html (0)
+12-26 06:14:42.553  1583  1663 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Larik/.pending-1798870482-Sambutan untuk Rara dan Dimas.pdf. Uid: 10141
+12-26 06:14:42.556  1583  1663 D MediaProvider: Moving /storage/emulated/0/Download/Larik/.pending-1798870482-Sambutan untuk Rara dan Dimas.pdf to /storage/emulated/0/Download/Larik/Sambutan untuk Rara dan Dimas.pdf
+12-26 06:14:45.547  1583  1663 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Larik/.pending-1798870485-Sambutan untuk Rara dan Dimas.larik. Uid: 10141
+12-26 06:14:45.549  1583  1663 D MediaProvider: Moving /storage/emulated/0/Download/Larik/.pending-1798870485-Sambutan untuk Rara dan Dimas.larik to /storage/emulated/0/Download/Larik/Sambutan untuk Rara dan Dimas.larik
+12-26 06:15:01.207  1583  1663 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Larik/Sambutan untuk Rara dan Dimas.larik. Uid: 10141
+12-26 06:15:06.892  3053  3116 E chromium: [ERROR:gles2_cmd_decoder.cc(10688)] [.WebGL-0x1cc800640e00]RENDER WARNING: there is no texture bound to the unit 1
+12-26 06:15:06.896  3053  3053 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x1cc800640e00]RENDER WARNING: there is no texture bound to the unit 1", source: https://appassets.androidplatform.net/index.html (0)
+12-26 06:15:06.898  1583  1663 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Larik/Sambutan untuk Rara dan Dimas.pdf. Uid: 10141
+12-26 06:17:01.106  3497  3562 E chromium: [ERROR:gles2_cmd_decoder.cc(10688)] [.WebGL-0x8e003db400]RENDER WARNING: there is no texture bound to the unit 1
+12-26 06:17:01.144  3497  3497 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x8e003db400]RENDER WARNING: there is no texture bound to the unit 1", source: https://appassets.androidplatform.net/index.html (0)
