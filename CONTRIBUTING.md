@@ -33,6 +33,6 @@ Nomor versi dan `CHANGELOG.md` diatur saat rilis, jadi tidak perlu diubah.
 
 ## Lisensi
 
-Dengan mengirim perubahan, kamu setuju perubahan itu memakai lisensi MIT yang sama dengan Larik.
+Dengan mengirim perubahan, kamu setuju perubahan itu memakai lisensi MIT yang sama dengan Larik. Teks di `web/quran/` punya ketentuan sendiri dan tidak boleh diubah.
 
 Bicaralah dengan sopan dan anggap orang lain berniat baik. Komentar yang merendahkan akan dihapus.

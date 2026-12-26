@@ -161,7 +161,14 @@ public class MainActivity extends ComponentActivity {
                 Uri u = r.getUrl();
                 return SITE.equals(u.getHost()) && "/masuk/berkas".equals(u.getPath()) ? serve() : loader.shouldInterceptRequest(u);
             }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !r.getUrl().toString().startsWith(HOME); }
+            // tautan sumber dibuka di peramban, dan hanya bila diketuk
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (u.toString().startsWith(HOME)) return false;
+                if (r.hasGesture() && "https".equals(u.getScheme()))
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (RuntimeException e) { Log.w("Larik", e); }
+                return true;
+            }
             // mesin web bisa dimatikan Android saat memori sempit; layar dibuka ulang, bukan tertutup paksa
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 if (v != web || isFinishing()) return true;

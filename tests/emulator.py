@@ -90,6 +90,11 @@ try:
   sh(f"adb shell \"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Ide dari luar' -n {P}/.MainActivity\"");time.sleep(2);cek('teks kiriman masuk laci',js("Ide.semua.some(i=>i.t==='Ide dari luar')"));sh(f'adb shell am start -a id.larik.app.IDE -n {P}/.MainActivity');cek('pintasan membuka laci',wait("document.getElementById('laci').open",8));time.sleep(4);cek('laci tidak tertutup papan ketik',js("document.documentElement.classList.contains('kb')&&document.getElementById('iSimpan').getBoundingClientRect().bottom<=innerHeight"),js("innerHeight+' '+JSON.stringify(document.getElementById('laci').getBoundingClientRect())"));shot('16-laci')
   for _ in range(3):
     if js("document.getElementById('laci').open"): kembali()
+  # pemilih ayat: teks dimuat dari dalam APK
+  js("window.AY=null;Quran.buka(null,r=>AY=r);0");cek('daftar surah tampil',wait("document.querySelectorAll('#qB .qs').length===114",20))
+  js("(e=>{e.value='94:5-6';e.dispatchEvent(new Event('input'))})(document.getElementById('qC'))");cek('cari nomor ayat',wait("!!document.querySelector('#qB .qh')",10));klik('#qB .qh');time.sleep(1.2);shot('26-ayat');js("for(let i=0;i<5;i++)document.getElementById('qOk').click()")
+  cek('ayat terambil',wait("AY&&AY.arab.includes('ٱلْعُسْرِ')&&AY.arti.includes('(6)')",5),js("JSON.stringify(AY)"));cek('pemilih tertutup',not js("document.getElementById('quran').open"))
+  js("Quran.buka(null,r=>AY=r);0");time.sleep(1);kembali();cek('kembali menutup pemilih',not js("document.getElementById('quran').open"))
   # ayat dan diary tersandi
   js("(async()=>{const a=App.list().find(a=>a.title==='Uji di Android');a.secs[0].t='Pembuka.\\n[Ayat]\\nفَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا\\nMaka sesungguhnya bersama kesulitan ada kemudahan.\\n(QS Asy-Syarh: 5)\\n[/Ayat]\\nPenutup.';await Store.put('karya',await Kunci.simpan(a));App.open(a)})()");wait("App.mode==='baca'&&!Book.busy");time.sleep(1);cek('huruf Arab dari dalam APK',js("document.fonts.check('20px \"Larik Arab\"')"));shot('17-ayat');kembali();wait("App.mode==='rak'")
   D="App.list().find(a=>a.kind==='diary')"

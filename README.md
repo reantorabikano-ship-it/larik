@@ -18,6 +18,8 @@ Di luar itu ada **Bacaan**: PDF, Word (.docx), atau teks yang diimpor untuk diba
 
 Semuanya punya sampul yang bisa diatur, riwayat Urungkan, simpan otomatis, pita penanda, pencarian, ekspor PDF, Word, dan gambar, serta cadangan satu berkas.
 
+**Ayat Al-Qur'an** bisa dipilih langsung dari dalam aplikasi: cari lewat nama surah, nomor seperti `94:5`, atau kata dalam artinya. Satu ayat atau beberapa ayat berurutan, tanpa internet.
+
 ## Memasang di HP
 
 Unduh `Larik-x.y.z.apk` dari halaman Releases, lalu buka di HP Android 8 ke atas. APK ini tidak meminta izin internet, jadi memang tidak bisa mengirim apa pun ke luar.
@@ -50,6 +52,8 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 | `web/js/editor.js` | Lembar tulis, daftar bab, dan kalender diary |
 | `web/js/kunci.js` | Penyandian diary, kode pemulihan, dan lembar kunci |
 | `web/js/sisip.js` | Menyisipkan ayat, hadis, dan kutipan |
+| `web/js/quran.js` | Pemilih ayat: daftar surah, pencarian, dan rentang ayat |
+| `web/quran/` | Teks Arab dan terjemahan, satu ayat per baris (`surah\|ayat\|teks`) |
 | `web/js/ide.js` | Laci ide |
 | `web/js/baca.js` | Baca menggulir dan Mode tampil |
 | `web/js/arah.js` | Menuju bab, halaman, penanda, pencarian, dan lembar Info |
@@ -74,6 +78,15 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 - Diary yang dikunci disandikan dengan AES-256-GCM. Kunci acaknya dibungkus dengan PIN atau kata sandi (PBKDF2-SHA256, 600.000 putaran) dan dengan kode pemulihan. Judul dan sampulnya tetap terlihat.
 - PIN 6 angka masih mungkin ditebak oleh orang yang memegang berkas cadangannya dan punya alatnya. Kata sandi yang panjang jauh lebih kuat.
 - Tanpa PIN, kata sandi, atau kode pemulihan, isi diary tidak bisa dibuka siapa pun.
+
+## Sumber teks Al-Qur'an
+
+| Berkas | Sumber | Ketentuan |
+|---|---|---|
+| `web/quran/arab.txt` | [Tanzil Project](https://tanzil.net), Uthmani 1.1 | Boleh disalin apa adanya dan tidak boleh diubah. Sumber dan tautannya wajib dicantumkan |
+| `web/quran/terjemah.txt` | Terjemahan Kementerian Agama RI, edisi 2019, tanpa catatan kaki. Acuan resmi: [quran.kemenag.go.id](https://quran.kemenag.go.id) | Hak cipta Lajnah Pentashihan Mushaf Al-Qur'an, Kementerian Agama RI |
+
+Kedua berkas itu **tidak termasuk dalam lisensi MIT**. Kalau memakai ulang kode Larik, minta izin LPMQ sendiri untuk terjemahannya, atau hapus berkasnya. Kalau menemukan perbedaan dengan sumber resminya, laporkan lewat Issues.
 
 ## Susunan ayat, hadis, dan kutipan
 

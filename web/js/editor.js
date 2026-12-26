@@ -127,7 +127,8 @@ const Editor=(()=>{
   $('kFoto').onclick=async()=>{const{t,w,k}=tulis(),s=t.selectionStart,e=t.selectionEnd,c=cs,F=await App.pickBanyak();if(!F.length||!on()||!t.isConnected||cs!==c&&a.kind!=='tulisan')return;const v=t.value,P=[...w.P];
     P.splice(k,1,{t:v.slice(0,s).replace(/\s+$/,'')},...F.flatMap((f,n)=>[{b:token(f)},{t:n<F.length-1?'':v.slice(e).replace(/^\s+/,'')}]));w.susun(P,k+F.length*2);touch();kelihatan(w.children[k+F.length*2])};
   function kutip(jenis){const{t,w,k}=tulis(),v=t.value,s=t.selectionStart,e=t.selectionEnd;t.blur();
-    Sisip.buka({jenis,arab:'',arti:v.slice(s,e),sumber:'',surah:-1,ayat:'',lama:false},x=>{if(!t.isConnected||!x)return;const P=[...w.P];P.splice(k,1,{t:v.slice(0,s).replace(/\s+$/,'')},{b:x},{t:v.slice(e).replace(/^\s+/,'')});w.susun(P,k+2);touch();kelihatan(w.children[k+2])})}
+    const pasang=x=>{if(!t.isConnected||!x)return;const P=[...w.P];P.splice(k,1,{t:v.slice(0,s).replace(/\s+$/,'')},{b:x},{t:v.slice(e).replace(/^\s+/,'')});w.susun(P,k+2);touch();kelihatan(w.children[k+2])},lembar=()=>Sisip.buka({jenis,arab:'',arti:v.slice(s,e),sumber:'',surah:-1,ayat:'',lama:false},pasang);
+    if(jenis==='ayat'&&s===e)Quran.buka(null,r=>pasang(Sisip.blok(r)),lembar);else lembar()}
   for(const id of['kSisip','kFoto','ask','askX'])$(id).onpointerdown=e=>e.preventDefault();
   $('kSisip').onclick=()=>{const{t}=tulis();App.pilih($('kSisip'),[mi('petik','Kutipan',()=>kutip('kutipan')),mi('ayat','Ayat',()=>kutip('ayat')),mi('lampu','Hadis',()=>kutip('hadis')),mi('jeda3','Tanda jeda',()=>sisip((/(^|\n)$/.test(t.value.slice(0,t.selectionStart))?'':'\n')+'//\n')),mi('miring','Huruf miring',()=>sisip('*','*'))])};
   $('kGaya').onclick=()=>{document.activeElement?.blur?.();if(ht)commit();App.aturTampil(a,()=>{touch();const y=gul.scrollTop;lembar();gul.scrollTop=y})};
