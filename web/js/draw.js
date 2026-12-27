@@ -217,5 +217,5 @@ const Tata=(()=>{
   const bagian=(v,i)=>{let k=-1;v.mulai.forEach((m,j)=>{if(m!==undefined&&m<=i)k=j});return k};
   return{draw,jangkar,tempat,bagian,async view(a){await useFonts([a.bf||'klasik',a.tf||'klasik','bersih'],ADA.test(a.title+a.sub)||a.secs.some(s=>ADA.test(s.t||'')||ADA.test(s.h||'')));return{...a,...build(a)}}}
 })();
-async function pageCanvas(p,a,w,o){if(p.asli)return o?.masih&&!o.masih()?mk(4,4):Pdf.halaman(a,p,w,o?.masih);const m=new Map;for(const o of p.it)if(o.k==='f')m.set(o.id,await Store.bitmap(o.id));const c=mk(w,w*hOf(a));Tata.draw(c.getContext('2d'),w,p,a,m);return c}
-async function coverCanvas(a,w,c=mk(w,w*hOf(a))){await useFonts([a.tf||'klasik'],ADA.test((a.title||'')+(a.sub||'')));const b=await Store.bitmap(a.foto),h=Math.round(w*hOf(a));if(c.width!==w||c.height!==h){c.width=w;c.height=h}drawCover(c.getContext('2d'),w,a,b);return c}
+async function pageCanvas(p,a,w,o){if(p.asli)return o?.masih&&!o.masih()?mk(4,4):Pdf.halaman(a,p,w,o?.masih);const m=new Map;for(const f of p.it)if(f.k==='f')m.set(f.id,await Store[o?.hd?'bitmapHd':'bitmap'](f.id));const c=mk(w,w*hOf(a));Tata.draw(c.getContext('2d'),w,p,a,m);return c}
+async function coverCanvas(a,w,c=mk(w,w*hOf(a)),hd){await useFonts([a.tf||'klasik'],ADA.test((a.title||'')+(a.sub||'')));const b=await Store[hd&&a.foto?'bitmapHd':'bitmap'](a.foto),h=Math.round(w*hOf(a));if(c.width!==w||c.height!==h){c.width=w;c.height=h}drawCover(c.getContext('2d'),w,a,b);return c}

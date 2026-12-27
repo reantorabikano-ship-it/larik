@@ -10,7 +10,7 @@ Aplikasi menulis yang memperlakukan setiap tulisan sebagai benda: punya sampul, 
 | Diary | Catatan harian | Satu lembar per hari, kalender, cuaca hati, foto, kunci yang menyandikan isinya |
 | Buku | Tulisan panjang | Bab yang bisa diseret, daftar isi otomatis, menjadikan tulisan lain sebagai bab |
 
-Foto bisa disisipkan di mana saja dalam ketiganya, tanpa batas jumlah. Menulis tidak didahului pengaturan. Sampulnya dibuatkan setelah selesai, dan bisa diganti. Bentuknya juga bisa diubah belakangan.
+Foto bisa disisipkan di mana saja dalam ketiganya, tanpa batas jumlah, lalu dipotong dan diputar kapan saja tanpa kehilangan foto utuhnya. Mode HD menyimpan ukuran aslinya untuk dicetak. Menulis tidak didahului pengaturan. Sampulnya dibuatkan setelah selesai, dan bisa diganti. Bentuknya juga bisa diubah belakangan.
 
 Di luar itu ada **Bacaan**: PDF, Word (.docx), atau teks yang diimpor untuk dibaca. PDF bisa dibaca sebagai teks yang ditata ulang atau sebagai halaman aslinya. Salinannya bisa dijadikan Buku untuk disunting.
 
@@ -53,6 +53,7 @@ GitHub Actions memeriksa ketiga nomor itu, membangun APK, dan membuat rilisnya. 
 | `web/js/kunci.js` | Penyandian diary, kode pemulihan, dan lembar kunci |
 | `web/js/sisip.js` | Menyisipkan ayat, hadis, dan kutipan |
 | `web/js/bunyi.js` | Bunyi kertas, dibuat dari derau dan digerakkan kecepatan lembarnya |
+| `web/js/potong.js` | Memotong dan memutar foto |
 | `web/js/quran.js` | Pemilih ayat: daftar surah, pencarian, dan rentang ayat |
 | `web/quran/` | Teks Arab dan terjemahan, satu ayat per baris (`surah\|ayat\|teks`) |
 | `web/js/ide.js` | Laci ide |

@@ -108,16 +108,23 @@ try:
   tap=lambda n:(sh(f'adb shell input tap {(n[3]+n[5])//2} {(n[4]+n[6])//2}'),time.sleep(1.2))
   js("(t=>{t.focus();t.value='Atas bawah';t.dispatchEvent(new Event('input'));t.selectionStart=t.selectionEnd=5})(document.querySelector('.ar'))");klik('#kFoto');time.sleep(4);shot('24-pemilih')
   js("window.GF=[];window.FF=[];document.getElementById('files').addEventListener('change',e=>FF.push(...[...e.target.files].map(f=>[f.name,f.size,f.lastModified])),true);if(!window.C0){window.C0=createImageBitmap;window.createImageBitmap=(f,...z)=>C0(f,...z).catch(async e=>{GF.push([e.name,e.message,f.size,await f.arrayBuffer().then(b=>b.byteLength,x=>x.name)]);throw e})}0")
+  js("Prefs.foto='hd';0")
   U=layar();F=[n for n in U if re.search(r'Photo taken|Media item|Foto',n[1])][:2]
   for n in F: tap(n)
   A=[n for n in layar() if re.match(r'(Add|Done|Select|Tambah|Selesai)',n[0])]
   if A: tap(A[-1])
   cek('dua foto masuk di kursor',wait("document.querySelectorAll('.gbr').length===2",15),js(f"(s=>s&&s.t.replace(/gambar:\\w+/g,'g'))({D}.secs.find(s=>s.d===hari()))"),'' if len(F)==2 and A else [n[:2] for n in U if n[0] or n[1]][:25],js('JSON.stringify(GF)'),sh('adb shell ls -l /sdcard/Pictures'));say('waktu berkas',js('JSON.stringify(FF)'),sh('adb shell stat -c "%n_%y" /sdcard/Pictures/a.png /sdcard/Pictures/b.png').replace('\n',' '));time.sleep(1);shot('25-foto')
+  cek('foto HD menyimpan aslinya',js("Store.all('foto').then(l=>l.filter(f=>f.asli&&f.asli.size>0).length)")==2,js("Store.all('foto').then(l=>JSON.stringify(l.map(f=>[f.w,f.h,f.asli&&f.asli.size])))"))
+  T0=js(f"{D}.secs.find(s=>s.d===hari()).t");klik('.gbr');time.sleep(.5);js("[...document.querySelectorAll('#menu .mi')].find(b=>b.textContent.includes('Potong')).click()");wait("document.getElementById('potong').open",10);time.sleep(1);js("[...document.querySelectorAll('#poR button')].find(b=>b.textContent.replace(/ /g,'')==='1:1').click()");time.sleep(.8);shot('29-potong');klik('#poOk')
+  cek('foto terpotong',wait(f"/:1\\.000\\]\\]/.test({D}.secs.find(s=>s.d===hari()).t)",15) and js("document.querySelectorAll('.gbr').length")==2,T0,js(f"{D}.secs.find(s=>s.d===hari()).t"));time.sleep(1)
   A="[...document.querySelectorAll('.ar')].at(-1)";js(f"(t=>{{t.focus();t.selectionStart=t.selectionEnd=t.value.length}})({A})");time.sleep(1.5);klik('#kJam');time.sleep(.8);cek('jam masuk di awal paragraf',js(f"/(^|\\n)\\d\\d\\.\\d\\d\\n$/.test({A}.value)"),js(f"{A}.value.slice(-12)"));shot('28-jam')
   # 0x4000 = TYPE_TEXT_FLAG_CAP_SENTENCES
   T=re.findall(r'inputType=0x([0-9a-f]+)',sh('adb shell dumpsys input_method'));cek('papan ketik diminta memakai kapital awal kalimat',any(int(x,16)&0x4000 for x in T),T[:4]);klik('#eUndo');time.sleep(.6);cek('jam bisa diurungkan',not js(f"/\\d\\d\\.\\d\\d\\n$/.test({A}.value)"));js("document.activeElement.blur()");time.sleep(.8)
   if js("!document.hasFocus()"): kembali()
-  klik('#eDone');wait("App.mode==='baca'&&!Book.busy");kembali();wait("App.mode==='rak'")
+  klik('#eDone');wait("App.mode==='baca'&&!Book.busy");time.sleep(1)
+  R0=js("[Book.rect.left,Book.rect.top,Book.rect.width,Book.page]");klik('#zBuka');time.sleep(1.5);klik('#zBesar');time.sleep(1.5);R1=js("[Book.rect.left,Book.rect.top,Book.rect.width,Book.page]")
+  W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('adb shell wm size'))[-1]);sh(f'adb shell input swipe {W*8//10} {H//2} {W*3//10} {H*4//10} 250');time.sleep(2);R2=js("[Book.rect.left,Book.rect.top,Book.rect.width,Book.page]")
+  cek('diperbesar, usapan menggeser kertas',R1[2]>R0[2]*1.4 and R2[3]==R0[3] and R2[0]<R1[0]-20,R0,R1,R2);shot('30-perbesar');kembali();time.sleep(.8);cek('kembali menutup perbesaran dulu',js("App.mode==='baca'&&document.getElementById('zBar').hidden"));kembali();wait("App.mode==='rak'")
   js(f"Gembok.buat({D},()=>0)");time.sleep(1);shot('18-kunci')
   def pin(k):
     for x in k: js(f"[...document.querySelectorAll('#lPad button')].find(b=>b.textContent==='{x}').click()");time.sleep(.05)

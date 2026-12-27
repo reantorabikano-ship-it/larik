@@ -53,7 +53,7 @@ const Book=(()=>{
     if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);return t}
   const n=()=>al.pages.length,S=()=>n()>>1;
   const key=i=>i==='c'||i==='k'?i:i<0||i>=n()?'e':al.pages[i].id;
-  const texW=()=>Math.round(clamp(V.S*PW*V.dpr,420,1280));
+  const texW=()=>Math.round(clamp(V.S0*PW*V.dpr,420,1280));
   function need(i){const k=key(i);let e=tx.get(k);if(e)return e.wait;
     e={t:null};tx.set(k,e);const a=al,w=texW();
     e.wait=(k==='c'?coverCanvas(a,w):k==='k'?(async()=>{const c=mk(w,w*hOf(a));drawBack(c.getContext('2d'),w,a);return c})():k==='e'?(async()=>{const c=mk(w,w*hOf(a));drawEnd(c.getContext('2d'),w,a);return c})():pageCanvas(al.pages[i],a,w,{masih:()=>tx.get(k)===e}))
@@ -67,12 +67,24 @@ const Book=(()=>{
   function flush(){for(const e of tx.values()){if(e.t)gl.deleteTexture(e.t);if(e.c){e.c=null;e.r()}}pend.clear();tx.clear();if(blank){gl.deleteTexture(blank);blank=null}}
 
   /* ---- keadaan ---- */
-  const V={w:1,h:1,dpr:1,S:1,two:false};let s=0,side='R',cam=PW/2,leaves=[],lid=null,rear=null,face=null,grid=null,on=false,busy=false,change=()=>{};
+  const V={w:1,h:1,dpr:1,S:1,S0:1,cx:0,z:1,x:0,y:0,two:false};let s=0,side='R',cam=PW/2,leaves=[],lid=null,rear=null,face=null,grid=null,on=false,busy=false,change=()=>{};
   // leaves: lembar yang sedang melayang, yang terlama di depan. {lo,hi: di antara bentangan mana, E: titik tepi yang dipegang, F: letaknya sekarang, v: kecepatan, go: sedang jatuh sendiri}
   // lid: sampul depan {p:0 tertutup..1 terbuka}; rear: sampul belakang {p:0 terbuka..1 tertutup}; face: 'c'|'k' bila yang tampak sampul; grid: {rect,t}
   function size(){V.dpr=Math.min(devicePixelRatio||1,2.5);V.w=innerWidth;V.h=innerHeight;cv.width=Math.round(V.w*V.dpr);cv.height=Math.round(V.h*V.dpr);
     V.two=V.w>V.h*1.05;const cs=getComputedStyle(document.getElementById('reader').querySelector('.top')),t=parseFloat(cs.paddingTop)+52,b=parseFloat(getComputedStyle(document.getElementById('reader').querySelector('.bot')).bottom)+62;
-    V.S=Math.min((V.w-(V.two?48:30))/(V.two?PW*2:PW),V.h-t-b-14);V.cy=t+(V.h-t-b)/2}
+    V.S0=Math.min((V.w-(V.two?48:30))/(V.two?PW*2:PW),V.h-t-b-14);V.luas=V.h-t-b;V.cy0=t+V.luas/2;letak()}
+  /* Perbesaran: V.z kalinya, V.x dan V.y gesernya. Geseran berhenti di tepi kertas */
+  const batasX=()=>Math.max(0,(V.S*PW*(V.two?2:1)-V.w)/2+18),batasY=()=>Math.max(0,(V.S-V.luas)/2+18);
+  function letak(){V.S=V.S0*V.z;V.x=V.z>1?clamp(V.x,-batasX(),batasX()):0;V.y=V.z>1?clamp(V.y,-batasY()-66,batasY()):0; // 66: setinggi bilah perbesaran
+    V.cx=V.w/2+V.x;V.cy=V.cy0+V.y}
+  let geser=0;function meluncur(vx,vy){const n=++geser;play(dt=>{if(n!==geser)return true;V.x+=vx*dt;V.y+=vy*dt;letak();const e=Math.exp(-dt*5);vx*=e;vy*=e;return Math.hypot(vx,vy)<12})}
+  // titik di tengah layar tetap di tengah
+  function zoom(z){z=clamp(z,1,4);geser++;V.x*=z/V.z;V.y*=z/V.z;V.z=z;letak();dirty();tajamkan()}
+  // halaman yang tampak digambar ulang sesuai besarnya, sesudah gerakannya reda. Yang sudah lewat dikembalikan ke ukuran biasa supaya hemat memori
+  let ttj=0;const tajam=new Map;function tajamkan(){clearTimeout(ttj);ttj=setTimeout(()=>{if(!on||!al)return;if(busy||air()||panning||g?.m||anims.size)return tajamkan();
+    const w=Math.round(clamp(V.S*PW*V.dpr,420,2048)),lihat=face?[]:(V.two?[2*s-1,2*s]:[side==='R'?2*s:2*s-1]).filter(i=>i>=0&&i<n());
+    for(const[k,i]of[...tajam])if(!lihat.includes(i)||key(i)!==k){tajam.delete(k);if(key(i)===k)ulang(i,texW())}
+    for(const i of lihat){const k=key(i),perlu=w>texW()*1.15;if(perlu){tajam.set(k,i);ulang(i,w)}else if(tajam.delete(k))ulang(i,texW())}},240)}
   const rest=()=>V.two?0:side==='R'?PW/2:-PW/2;
 
   const draw0=()=>{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)};
@@ -108,7 +120,7 @@ const Book=(()=>{
 
   function draw(){
     if(!al||!on)return;for(const u of[gl.TEXTURE1,gl.TEXTURE0]){gl.activeTexture(u);gl.bindTexture(gl.TEXTURE_2D,kosong)}gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);
-    let sc=V.S,ox=V.w/2,oy=V.cy,cx=cam;const p=lid?lid.p:1;
+    let sc=V.S,ox=V.cx,oy=V.cy,cx=cam;const p=lid?lid.p:1;
     const rp=rear?rear.p:0;if(lid&&V.two)cx=mix(PW*BOARD/2,0,smooth(p));if(rear&&V.two)cx=mix(0,-PW*BOARD/2,smooth(rp));
     if(grid&&grid.t<1){const r=grid.rect,t=grid.t,s0=r.height/BOARD;sc=s0*(V.S/s0)**t;const m=(sc-s0)/((V.S-s0)||1);ox=mix(r.left+r.width/2,ox,m);oy=mix(r.top+r.height/2,oy,m)-Math.sin(PI*t)*V.h*.02;cx=mix(PW*BOARD/2,cx,m)}
     gl.uniform1f(U.pw,PW);gl.uniform1f(U.turn,tilt?1:0);gl.uniform1f(U.persp,tiltZ());gl.uniform2f(U.view,V.w,V.h);gl.uniform2f(U.O,ox,oy);gl.uniform1f(U.sc,sc);gl.uniform2f(U.cam,cx,0);
@@ -162,7 +174,8 @@ const Book=(()=>{
   let queued=0;
   const air=()=>leaves.length>0,still=async()=>{while(on&&(busy||air()||panning))await new Promise(r=>requestAnimationFrame(r))};
   let panning=0;const slide=(to,v)=>{panning++;return pan(to,v).finally(()=>panning--)};
-  async function go(d){const c=!busy&&can(d);if(busy||air()&&(leaves[0].d!==d||leaves.length>2||c!=='leaf'&&c!=='pan')){queued=d;return}if(!c){nudge(d);return}buzz(6);
+  async function go(d){const c=!busy&&can(d);if(c&&V.z>1){const x0=V.x,y0=V.y;geser++;tween(420,k=>{const e=smooth(k);V.x=mix(x0,batasX(),e);V.y=mix(y0,batasY(),e);letak()});tajamkan()} // halaman baru dibaca dari pojok kiri atas
+    if(busy||air()&&(leaves[0].d!==d||leaves.length>2||c!=='leaf'&&c!=='pan')){queued=d;return}if(!c){nudge(d);return}buzz(6);
     if(c==='pan')await slide(d>0?'R':'L',camV);else if(c!=='leaf')await swing(c,!face);else await settle(lift(s,s+d,.4,d),d>0,{tap:true});
     if(queued&&!air()){const q=queued;queued=0;go(q)}}
   async function jump(pg){if(busy||air())return;const last=2*S()<n()?'R':'L';
@@ -184,6 +197,8 @@ const Book=(()=>{
   cv.addEventListener('pointerdown',e=>{if(!on||lid&&face!=='c'||g)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,h:[[e.timeStamp,e.clientX,e.clientY]],m:null};cv.setPointerCapture(e.pointerId)});
   // HP yang sedang sibuk mengirim banyak titik sentuh sekaligus, jadi semuanya dibaca, bukan hanya yang terakhir
   const move=e=>{if(!g||e.pointerId!==g.id)return;const X=e.clientX,Y=e.clientY,dx=X-g.x,co=e.getCoalescedEvents?.()||[];for(const c of co.length?co:[e])g.h.push([c.timeStamp||e.timeStamp,c.clientX,c.clientY]);g.h.splice(0,g.h.length-40);
+    // selagi diperbesar, jari menggeser kertasnya dan tidak membalik halaman
+    if(V.z>1){if(!g.m){if(Math.hypot(dx,Y-g.y)<7||busy)return;g.m='kertas';geser++;g.vx=V.x-dx;g.vy=V.y-(Y-g.y)}if(g.m==='kertas'){V.x=g.vx+dx;V.y=g.vy+Y-g.y;letak();dirty();return}}
     if(!g.m){if(Math.abs(dx)<7||busy)return;const d=dx<0?1:-1,top=leaves.at(-1);g.x0=g.x-d*7;g.y0=Math.abs(dx)<24?Y:g.y;queued=0;
       const c=can(d);if(top&&(top.d!==d||leaves.length>3||c!=='leaf'&&c!=='pan')){g.m='leaf';g.l=top;top.go++;top.e=null;carry(top);g.y1=top.F.y} // berubah pikiran: lembar yang sedang jatuh ditangkap lagi
       else{g.m=c||'none';
@@ -199,7 +214,8 @@ const Book=(()=>{
     dirty()};
   cv.addEventListener('pointermove',move);
   const up=e=>{if(!g||e.pointerId!==g.id)return;if(e.type!=='pointercancel')move(e);const q=g,stop=e.type==='pointercancel';g=null;const[vx,vy]=stop?[0,0]:speed(q,e.timeStamp),fl=-vx*(q.d||1)/1000;
-    if(!q.m){if(stop||Math.abs(e.clientX-q.x)>7||busy)return;if(change('hit',e.clientX,e.clientY))return;const r=e.clientX/V.w;r>.68?go(1):r<.32?go(-1):change('tap');return}
+    if(q.m==='kertas'){meluncur(vx,vy);tajamkan();return}
+    if(!q.m){if(stop||Math.abs(e.clientX-q.x)>7||busy)return;if(change('hit',e.clientX,e.clientY))return;if(V.z>1){change('tap');return}const r=e.clientX/V.w;r>.68?go(1):r<.32?go(-1):change('tap');return}
     if(q.m==='leaf'){const l=q.l,pr=q.d>0?prog(l):1-prog(l),done=!stop&&(fl>.3||pr>.42&&fl>-.2);l.v={x:vx*q.k*(V.two?1:2)/V.S,y:vy/V.S};if(done)buzz(8);settle(l,done===q.d>0)}
     else if(q.m==='front'||q.m==='back'){const F=q.m==='front',v=vx/1000,o=F?lid:rear,sh=F?(v>.35?true:v<-.35?false:o.p<.5):(v<-.35?true:v>.35?false:o.p>.5),a=toX(o.p),h=.02;buzz(6);swing(q.m,sh,true,(toP(a+vx*h*(V.two?1.15:1.9)/(V.S*PW*BOARD))-o.p)/h)}
     else if(q.m==='pan'){const far=!stop&&(Math.abs(cam-q.c0)>PW*.4||fl>.3)&&fl>-.2;slide(far?(q.d>0?'R':'L'):(q.d>0?'L':'R'),-vx/V.S)}
@@ -208,7 +224,7 @@ const Book=(()=>{
   const buzz=ms=>{if(Prefs.getar&&!reel)try{navigator.vibrate?.(ms)}catch{}};
   addEventListener('resize',()=>{if(!on||reel)return;const o=V.two;size();if(o!==V.two&&al&&!air())side=2*s<n()?'R':'L';if(!air()&&(!lid||face))cam=face==='c'?PW/2:face==='k'?-PW/2:rest();change();dirty()});
 
-  async function open(a,rect,at=0,o={}){if(!gl&&!init())throw Error('webgl');al=a;PW=1/hOf(a);flush();if(raf){cancelAnimationFrame(raf);raf=0}hold=true;draw0();on=true;cv.classList.add('on');size();s=clamp((at+1)>>1,0,S());side=at%2&&!V.two?'L':'R';if(2*s>=n()&&!V.two)side='L';
+  async function open(a,rect,at=0,o={}){if(!gl&&!init())throw Error('webgl');al=a;PW=1/hOf(a);flush();if(raf){cancelAnimationFrame(raf);raf=0}hold=true;draw0();on=true;cv.classList.add('on');V.z=1;tajam.clear();size();s=clamp((at+1)>>1,0,S());side=at%2&&!V.two?'L':'R';if(2*s>=n()&&!V.two)side='L';
     busy=true;leaves=[];camBy=null;shift=0;rear=face=null;lid={p:0};grid={rect,t:0};cam=PW/2;
     // sampul yang sudah tampil di rak langsung dipakai, versi tajamnya menyusul diam-diam
     if(o.img?.complete&&o.img.naturalWidth)try{const e={t:upload(o.img)};e.wait=coverCanvas(a,texW()).then(c=>{if(tx.get('c')!==e||!on)return;const old=e.t;e.t=upload(c);gl.deleteTexture(old);dirty()}).catch(()=>{});tx.set('c',e)}catch{tx.delete('c')}
@@ -216,20 +232,20 @@ const Book=(()=>{
     draw();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));hold=false;o.shown?.();
     const c1=rest();await tween(1350,k=>{grid.t=inout(k/.55);lid.p=inout((k-.34)/.66);if(!V.two)cam=mix(PW/2,c1,smooth((k-.45)/.55))});
     Bunyi.jatuh(TAP,-.6);lid=grid=null;busy=false;cam=c1;change();prep()}
-  async function close(rect){queued=0;g=null;if(face==='k')await swing('back',false,true);busy=true;leaves=[];camBy=null;shift=0;const c0=cam,p0=face==='c'?0:1,cut=p0?.42:0;lid={p:p0};grid={rect,t:1};await need('c');
+  async function close(rect){zoom(1);queued=0;g=null;if(face==='k')await swing('back',false,true);busy=true;leaves=[];camBy=null;shift=0;const c0=cam,p0=face==='c'?0:1,cut=p0?.42:0;lid={p:p0};grid={rect,t:1};await need('c');
     await tween(p0?1050:620,k=>{lid.p=p0*(1-inout(k/.62));grid.t=1-inout((k-cut)/(1-cut));if(!V.two)cam=mix(c0,PW/2,smooth(k/.5))});
     on=false;busy=false;lid=grid=face=null;cv.classList.remove('on')}
-  function refresh(at,keep){flush();PW=1/hOf(al);size();s=clamp((at+1)>>1,0,S());side=at%2&&!V.two?'L':'R';leaves=[];camBy=null;shift=0;if(!keep||!face){lid=rear=face=null;cam=rest()}else cam=face==='c'?PW/2:-PW/2;change();return Promise.all([need(2*s),need(2*s-1),...(face?[need(face)]:[])]).then(prep)}
+  function refresh(at,keep){flush();PW=1/hOf(al);size();s=clamp((at+1)>>1,0,S());side=at%2&&!V.two?'L':'R';leaves=[];camBy=null;shift=0;tajam.clear();if(V.z>1)tajamkan();if(!keep||!face){lid=rear=face=null;cam=rest()}else cam=face==='c'?PW/2:-PW/2;change();return Promise.all([need(2*s),need(2*s-1),...(face?[need(face)]:[])]).then(prep)}
 
   // gambar ulang satu halaman di tempat, misalnya saat pita dipasang
-  function ulang(i){const k=key(i),e=tx.get(k);if(!e||typeof i!=='number')return;pageCanvas(al.pages[i],al,texW()).then(c=>{if(tx.get(k)!==e)return;pend.delete(e);e.c=null;const o=e.t;e.t=upload(c);if(o)gl.deleteTexture(o);dirty()}).catch(()=>{})}
+  function ulang(i,w=tajam.has(key(i))?Math.round(clamp(V.S*PW*V.dpr,420,2048)):texW()){const k=key(i),e=tx.get(k);if(!e||typeof i!=='number')return;pageCanvas(al.pages[i],al,w).then(c=>{if(tx.get(k)!==e)return;pend.delete(e);e.c=null;const o=e.t;e.t=upload(c);if(o)gl.deleteTexture(o);dirty()}).catch(()=>{})}
   const warm=()=>{if(!gl)try{init();gl.drawElements(gl.TRIANGLES,3,gl.UNSIGNED_SHORT,0)}catch(e){gl=null}};
-  return{warm,ulang,open,close,go,jump,refresh,buzz,show:v=>{on=v;cv.classList.toggle('on',v);dirty()},onchange:f=>change=f,can,get busy(){return busy||air()||panning>0},still,
+  return{warm,ulang,zoom,open,close,go,jump,refresh,buzz,show:v=>{on=v;cv.classList.toggle('on',v);dirty()},onchange:f=>change=f,can,get busy(){return busy||air()||panning>0},still,
     get page(){return clamp(V.two?(2*s<n()?2*s:2*s-1):side==='R'?2*s:2*s-1,0,n()-1)},
     // halaman di bawah jari: nomor, posisi dalam satuan lebar halaman, dan letaknya di layar
-    at(X,Y){if(face||air()||busy||panning||!al)return null;const w=V.S*PW,wx=(X-V.w/2)/V.S+cam,R=wx>0,i=R?2*s:2*s-1,left=V.w/2+((R?0:-PW)-cam)*V.S,top=V.cy-V.S/2,u=(X-left)/w,v=(Y-top)/w;return i<0||i>=n()||u<0||u>1||v<0||v>hOf(al)?null:{i,u,v,left,top,w}},
+    at(X,Y){if(face||air()||busy||panning||!al)return null;const w=V.S*PW,wx=(X-V.cx)/V.S+cam,R=wx>0,i=R?2*s:2*s-1,left=V.cx+((R?0:-PW)-cam)*V.S,top=V.cy-V.S/2,u=(X-left)/w,v=(Y-top)/w;return i<0||i>=n()||u<0||u>1||v<0||v>hOf(al)?null:{i,u,v,left,top,w}},
     get spot(){return face==='c'?-1:face==='k'?n():this.page},get face(){return face},
     get label(){if(face)return face==='c'?'Sampul':'Belakang';const a=Math.max(1,2*s),b=Math.min(n(),2*s+1);return V.two&&a<b&&s?`${a}–${b} / ${n()}`:`${this.page+1} / ${n()}`},
-    get rect(){const w=V.S*PW,l=V.two?V.w/2-(2*s<n()?0:w):(V.w-w)/2;return{left:l,top:V.cy-V.S/2,width:w,height:V.S}},
+    get rect(){const w=V.S*PW,l=V.two?V.cx-(2*s<n()?0:w):V.cx-w/2;return{left:l,top:V.cy-V.S/2,width:w,height:V.S}},
     get two(){return V.two}}
 })();

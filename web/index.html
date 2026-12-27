@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/dmsans.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script>/* tema dipasang sebelum layar digambar supaya tidak berkedip */
-var Prefs=(function(){var d={tema:'tinta',mode:'auto',tempo:'sedang',getar:true,bunyi:true,urut:'sendiri',saring:'semua',wpm:115,mbesar:34,gaya:'sorotan',pembuka:true,kenal:false};try{Object.assign(d,JSON.parse(localStorage.getItem('larik.set')||'{}'))}catch(e){}
+var Prefs=(function(){var d={tema:'tinta',mode:'auto',tempo:'sedang',getar:true,foto:'hemat',bunyi:true,urut:'sendiri',saring:'semua',wpm:115,mbesar:34,gaya:'sorotan',pembuka:true,kenal:false};try{Object.assign(d,JSON.parse(localStorage.getItem('larik.set')||'{}'))}catch(e){}
 var r=document.documentElement,mq=matchMedia('(prefers-color-scheme:dark)');
 d.dark=function(){return d.mode==='auto'?(r.dataset.theme?r.dataset.theme==='dark':mq.matches):d.mode==='gelap'};
 d.apply=function(){r.dataset.mode=d.dark()?'dark':'light';r.dataset.tema=d.tema};
@@ -59,6 +59,8 @@ return{usai:usai,buka:function(){if(!s.isConnected)return Promise.resolve();if(s
   <div class="top"><button id="rBack" class="ic" data-i="kiri" aria-label="Kembali ke rak"></button><h2 id="rTitle"></h2><button id="rPita" class="ic" data-i="pita" aria-label="Pasang pita penanda" aria-pressed="false"></button><button id="rMenu" class="ic" aria-label="Pilihan membaca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3.200"/></svg></button><button id="rEdit" class="pill">Sunting</button></div>
   <button id="balik" hidden></button><div id="bub" hidden aria-hidden="true"></div>
   <div class="bot"><button id="prev" class="ic" data-i="kiri" aria-label="Halaman sebelumnya"></button><input id="scrub" type="range" min="0" value="0" aria-label="Lompat ke halaman"><button id="count" aria-haspopup="dialog"><span data-i="daftar"></span><output id="cn"></output></button><button id="next" class="ic" data-i="kanan" aria-label="Halaman berikutnya"></button></div>
+  <button id="zBuka" class="ic" data-i="zoom" aria-label="Perbesar halaman"></button>
+  <div id="zBar" class="bot" role="group" aria-label="Perbesaran" hidden><button id="zKecil" class="ic" data-i="kurang" aria-label="Perkecil"></button><input id="zAlat" type="range" min="100" max="400" step="5" aria-label="Besar halaman"><button id="zBesar" class="ic" data-i="plus" aria-label="Perbesar"></button><output id="zK"></output><button id="zTutup" class="ic" data-i="tutup" aria-label="Kembali ke ukuran biasa"></button></div>
 </section>
 
 <section id="scroll" class="ui" inert aria-label="Baca menggulir"><div class="top"><button id="sBack" class="ic" data-i="kiri" aria-label="Kembali ke buku"></button><h2 id="sTitle"></h2></div><article id="sBody" tabindex="0"></article></section>
@@ -98,6 +100,7 @@ return{usai:usai,buka:function(){if(!s.isConnected)return Promise.resolve();if(s
 <dialog id="laci" class="sh" aria-labelledby="iJ"><div class="dh"><button id="iK" class="ic" data-i="kiri" aria-label="Kembali" hidden></button><h2 id="iJ">Laci ide</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="iBadan"></div></dialog>
 <dialog id="sisip" class="sh" aria-labelledby="sJ"><div class="dh"><h2 id="sJ">Sisipkan</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="sT"></div><div id="sB"></div><p id="sK" role="status"></p><div class="aksi"><button id="sHapus" class="txt" hidden>Hapus</button><button id="sOk" class="cta"></button></div></dialog>
 <dialog id="quran" class="sh" aria-labelledby="qJ"><div class="dh"><button id="qBack" class="ic" data-i="kiri" aria-label="Kembali ke daftar surah" hidden></button><h2 id="qJ">Pilih ayat</h2><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><input id="qC" class="field" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Nama surah, 94:5, atau kata dalam arti" aria-label="Cari surah atau ayat"><label id="qKe" hidden><input id="qN" class="field" type="text" inputmode="numeric" enterkeyhint="go" maxlength="3" autocomplete="off" placeholder="Ke ayat nomor" aria-label="Ke ayat nomor" aria-describedby="qMaks"><small id="qMaks" role="status"></small></label><div id="qB"></div><div id="qBar" hidden><div id="qA"><b id="qP" role="status"></b><button id="qLagi" class="fchip" hidden></button></div><div id="qIsi"></div><button id="qOk" class="cta">Sisipkan ayat</button></div></dialog>
+<dialog id="potong" class="sh" aria-labelledby="poJ"><div class="dh"><h2 id="poJ">Potong foto</h2><button id="poPutar" class="ic" data-i="putar" aria-label="Putar 90 derajat"></button><button class="ic x" data-i="tutup" aria-label="Tutup"></button></div><div id="poA"><div id="poK"><div id="poF" tabindex="0" role="group" aria-label="Bingkai potongan. Tombol panah menggeser, Shift dan panah mengubah ukurannya"><i></i><i></i><i></i><i></i></div></div></div><div id="poR"></div><div class="aksi"><button id="poUtuh" class="txt">Utuh lagi</button><button id="poOk" class="cta">Pakai potongan</button></div></dialog>
 <dialog id="pick" aria-label="Atur warna sendiri"><div id="sv" tabindex="0" role="application" aria-label="Kecerahan dan kepekatan"><i></i></div><div id="hue" tabindex="0" role="application" aria-label="Warna"><i></i></div><div class="prow"><span id="chip"></span><input id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Kode warna"><button id="pNo" class="txt">Batal</button><button id="pOk" class="pill">Pakai</button></div></dialog>
 <dialog id="intro" aria-label="Perkenalan"><div id="iB"></div></dialog>
 <div id="menu" hidden role="menu"></div>
@@ -115,6 +118,7 @@ try{new Function('var a;a??=1;a?.b')()}catch(e){var sp=document.getElementById('
 <script defer src="js/contoh.js"></script>
 <script defer src="js/kunci.js"></script>
 <script defer src="js/quran.js"></script>
+<script defer src="js/potong.js"></script>
 <script defer src="js/sisip.js"></script>
 <script defer src="js/ide.js"></script>
 <script defer src="js/editor.js"></script>
