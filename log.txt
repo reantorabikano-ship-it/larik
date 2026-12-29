@@ -1,0 +1,98 @@
+OK    APK tanpa izin internet
+OK    halaman siap tanpa internet
+Mozilla/5.0 (Linux; Android 14; Android SDK built for x86_64 Build/UE1A.230829.036.A1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
+OK    jarak bilah status
+OK    huruf dari dalam APK
+OK    bunyi halaman sekali per balikan leaf [1, 0.12]
+OK    bunyi halaman sekali per balikan pan [0, 0.12]
+OK    bunyi halaman sekali per balikan back [1, 0.12]
+OK    bunyi halaman sekali per balikan back [1, 0.12]
+OK    buka tutup 4x lewat tombol kembali
+OK    geser membalik halaman 0 -> 2 jeda bingkai tengah 133 ms
+OK    papan ketik menulis Kalimat pertama dari papan ketik
+OK    bilah alat di atas papan ketik 490.18182373046875 498.18182373046875
+OK    tulisan selamat setelah dimatikan paksa
+OK    draf menjadi tulisan bersampul
+OK    sampul langsung dari simpanan
+OK    bab diseret dengan jari Bab dua,Bab satu
+OK    sampul muncul setelah selesai
+OK    ketuk lima kali tetap satu
+OK    teks mimbar berjalan
+OK    PDF tersimpan total 808
+-rwxrwx--- 1 u0_a140 media_rw 822497 2026-12-29 00:59 Sambutan untuk Rara dan Dimas.pdf
+OK    kembali ke daftar bagikan
+berkas larik 1176
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/octet-stream flg=0x1 cmp=id.larik.app/.MainActivity }
+OK    berkas .larik masuk ke rak 6 6
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=application/pdf flg=0x1 cmp=id.larik.app/.MainActivity }
+OK    PDF dari luar terbuka untuk dibaca ["Sambutan untuk Rara dan Dimas","Sambutan untuk Rara dan Dimas.pdf",4,true,90]
+OK    halaman PDF asli tergambar
+OK    lompat ke halaman 3 2
+OK    pita tersimpan
+OK    Word ditulis dan dibaca ulang [True, 4]
+OK    info tampil
+OK    teks kiriman masuk laci
+OK    pintasan membuka laci
+OK    laci tidak tertutup papan ketik 498 {"x":0,"y":170.4829559326172,"width":393.0909118652344,"height":327.6988830566406,"top":170.4829559326172,"right":393.0909118652344,"bottom":498.1818389892578,"left":0}
+OK    daftar surah tampil
+OK    cari nomor ayat
+OK    ayat terambil {"surah":93,"ayat":"5-6","arab":"فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٦﴾","arti":"(5) Maka, sesungguhnya beserta kesulitan ada kemudahan. (6) Sesungguhnya beserta kesulitan ada kemudahan."}
+OK    pemilih tertutup
+OK    langsung ke nomor ayat
+OK    beberapa ayat terpilih Ayat 159, 161-163
+OK    kembali menutup pemilih
+OK    huruf Arab dari dalam APK
+OK    kalender diary
+OK    kembali menutup kalender dulu
+OK    dua foto masuk di kursor Atas
+[[g:0.474]]
+[[g:0.474]]
+bawah  [["InvalidStateError","The source image could not be decoded.",75176,"NotReadableError"]] total 160
+-rw-rw---- 1 u0_a140 media_rw 75176 2026-12-29 01:01 a.png
+-rw-rw---- 1 u0_a140 media_rw 75176 2026-12-29 01:01 b.png
+waktu berkas [["1000000021.png",75176,1798506107847],["1000000022.png",75176,1798506107863]] /sdcard/Pictures/a.png_2026-12-29 01:01:30.391411471 +0000 /sdcard/Pictures/b.png_2026-12-29 01:01:31.819411471 +0000
+OK    foto HD menyimpan aslinya [[900,1281,null],[758,1600,79038],[758,1600,79038]]
+OK    foto terpotong Atas
+[[gambar:my803ndgx5pd3d:0.474]]
+[[gambar:my803nkoorxond:0.474]]
+bawah Atas
+[[gambar:my803rkd1ryrd9:1.000]]
+[[gambar:my803nkoorxond:0.474]]
+bawah
+OK    jam masuk di awal paragraf bawah
+01.01
+
+OK    papan ketik diminta memakai kapital awal kalimat ['0', '0', '0', '0']
+OK    jam bisa diurungkan
+OK    diperbesar, usapan menggeser kertas [15, 157.65384615384613, 363, 3] [-121.125, -20.355769230769283, 635.25, 3] [-260.25, -139.37083064679786, 635.25, 3]
+OK    kembali menutup perbesaran dulu
+OK    diary disandikan
+OK    isi diary tidak tersimpan terbuka
+OK    diary terbuka dengan PIN 5603 ms
+OK    isi diary tertutup dari tangkapan layar fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN SECURE LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+      pfl=NO_MOVE_ANIMATION FORCE_DRAW_STATUS_BAR_BACKGROUND USE_BLAST APPEARANCE_CONTROLLED FIT_INSETS_CONTROLLED
+      fl=LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SHOW_WALLPAPER SP
+OK    tirai lepas setelah diary ditutup
+OK    versi tampil
+OK    kembali menutup versi
+OK    tulisan versi lama utuh
+menata buku tebal: 93 ms, 682 halaman, 57600 kata
+OK    tidak ada galat 
+memori: TOTAL PSS:    89542            TOTAL RSS:   243860      TOTAL SWAP (KB):        0
+OK    tidak ada tutup paksa
+JUMLAH GAGAL: 0
+12-29 01:00:01.624  1569  1617 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Larik/.pending-1799110801-Sambutan untuk Rara dan Dimas.larik. Uid: 10141
+12-29 01:00:01.626  1569  1617 D MediaProvider: Moving /storage/emulated/0/Download/Larik/.pending-1799110801-Sambutan untuk Rara dan Dimas.larik to /storage/emulated/0/Download/Larik/Sambutan untuk Rara dan Dimas.larik
+12-29 01:00:17.650  1569  1617 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Larik/Sambutan untuk Rara dan Dimas.larik. Uid: 10141
+12-29 01:00:23.134  1569  1617 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Larik/Sambutan untuk Rara dan Dimas.pdf. Uid: 10141
+12-29 01:00:23.806  3029  3094 E chromium: [ERROR:gles2_cmd_decoder.cc(10688)] [.WebGL-0xf5400637400]RENDER WARNING: there is no texture bound to the unit 1
+12-29 01:00:23.818  3029  3029 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0xf5400637400]RENDER WARNING: there is no texture bound to the unit 1", source: https://appassets.androidplatform.net/index.html (0)
+12-29 01:02:34.568  3498  3562 E chromium: [ERROR:gles2_cmd_decoder.cc(10688)] [.WebGL-0x3ea2006af400]RENDER WARNING: there is no texture bound to the unit 1
+12-29 01:02:34.630  3498  3498 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x3ea2006af400]RENDER WARNING: there is no texture bound to the unit 1", source: https://appassets.androidplatform.net/index.html (0)
+12-29 01:02:49.759  3647  3647 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.41 s for first_image_paint 1.16 s
+12-29 01:02:50.081  3647  3647 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.41 s for first_image_paint 1.16 s
+12-29 01:02:50.242  3647  3647 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.41 s for first_image_paint 1.16 s
+12-29 01:02:50.587  3647  3647 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.41 s for first_image_paint 1.16 s
+12-29 01:02:51.308  3647  3647 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.41 s for first_image_paint 1.16 s
+12-29 01:02:52.615  3647  3647 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.41 s for first_image_paint 1.16 s
+12-29 01:02:53.269  3647  3647 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.41 s for first_image_paint 1.16 s
