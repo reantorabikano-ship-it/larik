@@ -71,7 +71,7 @@ const Share=(()=>{const $=i=>document.getElementById(i),dlg=$('out');
     out.push('},"berkas":{');n=0;for(const r of berkas)out.push(new Blob([`${n++?',':''}${JSON.stringify(r.id)}:"`,await b64(r.blob),'"']));out.push('}');if(jenis==='cadangan')out.push(`,"ide":${JSON.stringify(Ide.semua)}`);out.push('}');const b=new Blob(out,{type:'application/json'});b.lewat=lewat.length;b.hd=hd;return b}
   async function read(f){let o;try{o=JSON.parse(await f.text())}catch{throw Error('bukan')}if(o?.larik!==1||!Array.isArray(o.karya))throw Error('bukan');return o}
 
-  async function send(name,blob,msg){try{const r=await Host.save(name,blob);if(!r)App.toast('Berkas tidak disimpan');else App.toast(r.where?`${msg} di ${r.where}`:msg,r.share?'Kirim':'',r.share)}catch(e){console.error(e);App.toast('Berkas belum bisa disimpan di perangkat ini')}}
+  async function send(name,blob,msg){try{const r=await Host.save(name,blob);if(!r)App.toast('Berkas tidak disimpan');else App.toast(r.where?`${msg} di ${r.where}`:msg,r.share?'Kirim':'',r.share);return!!r}catch(e){console.error(e);App.toast('Berkas belum bisa disimpan di perangkat ini')}}
 
   /* ---- lembar Bagikan: daftar pilihan, lalu halaman pengaturan bila perlu ---- */
   let cur=null,hal=null,job=null;const kepala=(t,b)=>{$('oT').textContent=t;$('oX').hidden=!b;$('oX').onclick=b||null};

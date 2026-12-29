@@ -121,6 +121,12 @@ function drawEnd(x,w,a){const h=w*hOf(a),[,base,dark]=tones(a);x.fillStyle=base;
 /* ---- cuaca hati untuk diary ---- */
 const MOOD={cerah:['Cerah','M12 8a4 4 0 1 0 .1 0M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400'],berawan:['Berawan','M7 18.500h10a3.800 3.800 0 0 0 .4-7.600A5.600 5.600 0 0 0 6.700 11 3.800 3.800 0 0 0 7 18.500'],hujan:['Hujan','M7 14h10a3.600 3.600 0 0 0 .4-7.200A5.400 5.400 0 0 0 7 7a3.600 3.600 0 0 0 0 7M8 17.500l-1 3M12.500 17.500l-1 3M17 17.500l-1 3'],petir:['Petir','M7 13h9.500a3.500 3.500 0 0 0 .4-7A5.400 5.400 0 0 0 7 6a3.500 3.500 0 0 0 0 7M13 11l-3.500 5h4L11 21.500'],angin:['Berangin','M3 9h11a2.700 2.700 0 1 0-2.500-3.700M3 13h15a2.700 2.700 0 1 1-2.500 3.700M3 17h7'],pelangi:['Pelangi','M3 18a9 9 0 0 1 18 0M6.500 18a5.500 5.500 0 0 1 11 0M10 18a2 2 0 0 1 4 0']};
 const tgl=(d,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>{const[y,m,q]=d.split('-').map(Number);return new Date(y,m-1,q).toLocaleDateString('id-ID',o)};
+// isi catatan tanpa tanda gambar dan gaya, untuk intipan
+const petik=t=>(t||'').replace(/\[\[gambar:.*?\]\]|[*#]|\[\/?\w+\]/gi,'').trim().slice(0,160);
+// catatan di tanggal yang sama: tahun terdekat dulu, kalau tidak ada baru bulan lalu
+const kenangan=(secs,d)=>{const[y,m,q]=d.split('-').map(Number),ada=secs.filter(s=>s.d&&s.d<d&&sahSec(s)),t=ada.filter(s=>s.d.slice(5)===d.slice(5)).sort((a,b)=>a.d<b.d?1:-1)[0];
+  if(t){const n=y-t.d.slice(0,4);return{s:t,kapan:n===1?'Setahun lalu':`${n} tahun lalu`}}
+  const l=`${m>1?y:y-1}-${String(m>1?m-1:12).padStart(2,'0')}-${String(q).padStart(2,'0')}`,b=ada.find(s=>s.d===l);return b?{s:b,kapan:'Sebulan lalu'}:null};
 const hari=(t=new Date)=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
 
 /* ---- menata tulisan menjadi halaman. Satuan: lebar halaman = 1000 ---- */

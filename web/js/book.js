@@ -194,9 +194,13 @@ const Book=(()=>{
   const reach=(x,d)=>{const w=V.S*PW,e=V.two?V.w/2+d*w:V.w/2+d*w/2,far=V.two?V.w/2-d*w:V.w/2-d*w/2;return clamp((e-far)/((x-far)||1),1,1.45)};
   // kecepatan jari dari 90 milidetik terakhir, bukan dari dua titik saja
   const speed=(q,t)=>{let h=q.h.filter(p=>t-p[0]<=90);if(h.length<2||h.at(-1)[0]-h[0][0]<8)h=q.h.slice(-Math.max(2,h.length+1));if(h.length<2)return[0,0];const a=h[0],b=h.at(-1),dt=b[0]-a[0];return dt<8?[0,0]:[(b[1]-a[1])/dt*1000,(b[2]-a[2])/dt*1000]};
-  cv.addEventListener('pointerdown',e=>{if(!on||lid&&face!=='c'||g)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,h:[[e.timeStamp,e.clientX,e.clientY]],m:null};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointerdown',e=>{if(!on||lid&&face!=='c')return;if(g){if(g.m!=='cubit'&&!busy)cubit(e);return}g={id:e.pointerId,x:e.clientX,y:e.clientY,h:[[e.timeStamp,e.clientX,e.clientY]],m:null};cv.setPointerCapture(e.pointerId)});
+  /* Cubit dua jari: titik kertas di antara kedua jari tetap di antara keduanya. Lembar yang terlanjur terangkat dikembalikan dulu */
+  const jari=()=>{const[[a,b],[c,d]]=Object.values(g.p);return{d:Math.hypot(c-a,d-b)||1,x:(a+c)/2-V.w/2,y:(b+d)/2-V.cy0}};
+  function cubit(e){const q=g,[,x,y]=q.h.at(-1);if(q.m&&q.m!=='kertas')up({type:'pointercancel',pointerId:q.id,timeStamp:e.timeStamp});geser++;g={m:'cubit',p:{[q.id]:[x,y],[e.pointerId]:[e.clientX,e.clientY]},z:V.z,vx:V.x,vy:V.y};g.a=jari();cv.setPointerCapture(e.pointerId)}
+  const mencubit=e=>{g.p[e.pointerId]=[e.clientX,e.clientY];const j=jari(),z=clamp(g.z*j.d/g.a.d,1,4),r=z/g.z;V.z=z;V.x=j.x-(g.a.x-g.vx)*r;V.y=j.y-(g.a.y-g.vy)*r;letak();dirty();change('cubit',z)};
   // HP yang sedang sibuk mengirim banyak titik sentuh sekaligus, jadi semuanya dibaca, bukan hanya yang terakhir
-  const move=e=>{if(!g||e.pointerId!==g.id)return;const X=e.clientX,Y=e.clientY,dx=X-g.x,co=e.getCoalescedEvents?.()||[];for(const c of co.length?co:[e])g.h.push([c.timeStamp||e.timeStamp,c.clientX,c.clientY]);g.h.splice(0,g.h.length-40);
+  const move=e=>{if(g?.m==='cubit'){if(g.p[e.pointerId])mencubit(e);return}if(!g||e.pointerId!==g.id)return;const X=e.clientX,Y=e.clientY,dx=X-g.x,co=e.getCoalescedEvents?.()||[];for(const c of co.length?co:[e])g.h.push([c.timeStamp||e.timeStamp,c.clientX,c.clientY]);g.h.splice(0,g.h.length-40);
     // selagi diperbesar, jari menggeser kertasnya dan tidak membalik halaman
     if(V.z>1){if(!g.m){if(Math.hypot(dx,Y-g.y)<7||busy)return;g.m='kertas';geser++;g.vx=V.x-dx;g.vy=V.y-(Y-g.y)}if(g.m==='kertas'){V.x=g.vx+dx;V.y=g.vy+Y-g.y;letak();dirty();return}}
     if(!g.m){if(Math.abs(dx)<7||busy)return;const d=dx<0?1:-1,top=leaves.at(-1);g.x0=g.x-d*7;g.y0=Math.abs(dx)<24?Y:g.y;queued=0;
@@ -213,7 +217,7 @@ const Book=(()=>{
     else cam=g.m==='pan'?clamp(g.c0-one/V.S,-PW/2,PW/2):g.c0-m*.18/V.S;
     dirty()};
   cv.addEventListener('pointermove',move);
-  const up=e=>{if(!g||e.pointerId!==g.id)return;if(e.type!=='pointercancel')move(e);const q=g,stop=e.type==='pointercancel';g=null;const[vx,vy]=stop?[0,0]:speed(q,e.timeStamp),fl=-vx*(q.d||1)/1000;
+  const up=e=>{if(g?.m==='cubit'){if(g.p[e.pointerId]){g=null;tajamkan();change('cubit',V.z,true)}return}if(!g||e.pointerId!==g.id)return;if(e.type!=='pointercancel')move(e);const q=g,stop=e.type==='pointercancel';g=null;const[vx,vy]=stop?[0,0]:speed(q,e.timeStamp),fl=-vx*(q.d||1)/1000;
     if(q.m==='kertas'){meluncur(vx,vy);tajamkan();return}
     if(!q.m){if(stop||Math.abs(e.clientX-q.x)>7||busy)return;if(change('hit',e.clientX,e.clientY))return;if(V.z>1){change('tap');return}const r=e.clientX/V.w;r>.68?go(1):r<.32?go(-1):change('tap');return}
     if(q.m==='leaf'){const l=q.l,pr=q.d>0?prog(l):1-prog(l),done=!stop&&(fl>.3||pr>.42&&fl>-.2);l.v={x:vx*q.k*(V.two?1:2)/V.S,y:vy/V.S};if(done)buzz(8);settle(l,done===q.d>0)}

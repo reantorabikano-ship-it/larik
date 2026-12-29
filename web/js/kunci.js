@@ -7,19 +7,19 @@ const Kunci=(()=>{const S=globalThis.crypto?.subtle,E=new TextEncoder,D=new Text
   const impor=raw=>S.importKey('raw',raw,'AES-GCM',true,['encrypt','decrypt']);
   async function bungkus(k,rahasia,i){const s=acak(16),t=await tutup(await turun(rahasia,s,i),await S.exportKey('raw',k));return{s:b64(s),i,iv:t.iv,d:b64(t.d)}}
   const rapi=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/[0]/g,'Q').replace(/[1IL]/g,'J'),kode=()=>{let o='';while(o.length<20)for(const b of acak(32))if(b<248&&o.length<20)o+=HURUF[b%31];return o.match(/.{4}/g).join('-')};
-  const cari=id=>buka.get(id),siap=()=>!!S;
+  const tirai=()=>Host.rahasia(buka.size>0),cari=id=>buka.get(id),siap=()=>!!S;
   // bentuk yang ditulis ke penyimpanan: bagian diary yang terkunci tidak pernah tersimpan terbuka
   async function simpan(a){const{open,...r}=a;if(a.kunci&&!open&&!a.isi)delete r.kunci;if(!a.kunci||!open)return r;const k=buka.get(a.id),secs=a.secs,t=await tutup(k,E.encode(JSON.stringify(secs)));a.isi={iv:t.iv,d:b64(t.d)};a.titip=fotoDi({secs});return{...r,secs:[],isi:a.isi,titip:a.titip}}
   async function masuk(a,rahasia,jalur='w'){const w=a.kunci?.[jalur];if(!w)return false;let k,secs;try{k=await impor(await lepas(await turun(rahasia,ub(w.s),w.i),w.iv,ub(w.d)))}catch{return false}
-    secs=JSON.parse(D.decode(await lepas(k,a.isi.iv,ub(a.isi.d))));buka.set(a.id,k);a.secs=secs;a.open=true;return true}
+    secs=JSON.parse(D.decode(await lepas(k,a.isi.iv,ub(a.isi.d))));buka.set(a.id,k);tirai();a.secs=secs;a.open=true;return true}
   const pasangRahasia=async(a,o)=>{const k=buka.get(a.id);a.kunci={...a.kunci,v:1,jenis:o.jenis,n:o.n||0,p:o.p||'',w:await bungkus(k,o.rahasia,PUTARAN)}};
   const pasangKode=async(a,c)=>{a.kunci={...a.kunci,r:await bungkus(buka.get(a.id),rapi(c),20000)}};
-  const mulai=async a=>{buka.set(a.id,await S.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']))};
+  const mulai=async a=>{buka.set(a.id,await S.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']));tirai()};
   async function amankan(a){const k=buka.get(a.id);for(const id of new Set(fotoDi({secs:a.secs}))){const r=await Store.get('foto',id);if(!r||r.iv)continue;const t=await tutup(k,await r.blob.arrayBuffer()),s=r.asli&&await tutup(k,await r.asli.arrayBuffer());await Store.put('foto',{id,w:r.w,h:r.h,oleh:a.id,iv:t.iv,blob:new Blob([t.d]),...(s?{asli:new Blob([s.d]),iva:s.iv}:{}),...(r.p?{p:r.p}:{})})}}
   const foto=async(r,penuh)=>{const k=buka.get(r.oleh);if(!k)return null;return{id:r.id,w:r.w,h:r.h,blob:new Blob([await lepas(k,r.iv,await r.blob.arrayBuffer())],{type:'image/jpeg'}),...(penuh&&r.asli?{asli:new Blob([await lepas(k,r.iva,await r.asli.arrayBuffer())])}:{}),...(penuh&&r.p?{p:r.p}:{})}};
   async function bebaskan(a){for(const id of new Set(fotoDi({secs:a.secs}))){const r=await Store.get('foto',id);if(r?.iv)await Store.put('foto',await foto(r,true))}delete a.kunci;delete a.isi;delete a.titip}
-  const lupakan=a=>{a.secs=[];a.open=false;buka.delete(a.id);Store.lupa()};
-  return{siap,simpan,masuk,mulai,pasangRahasia,pasangKode,amankan,bebaskan,foto,kode,rapi,cari,lupakan,buang:id=>buka.delete(id)}})();
+  const lupakan=a=>{a.secs=[];a.open=false;buka.delete(a.id);tirai();Store.lupa()};
+  return{siap,simpan,masuk,mulai,pasangRahasia,pasangKode,amankan,bebaskan,foto,kode,rapi,cari,lupakan,buang:id=>{buka.delete(id);tirai()}}})();
 
 /* Lembar kunci: satu tempat untuk membuka, membuat, memulihkan, dan mengatur kunci. */
 const Gembok=(()=>{const $=i=>document.getElementById(i),dlg=$('lock');let v='',N=6,on=null,sibuk=false,salah=0,henti=0,tutupF=null,flush=async()=>{};

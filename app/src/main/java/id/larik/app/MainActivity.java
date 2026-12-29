@@ -291,6 +291,15 @@ public class MainActivity extends ComponentActivity {
             });
         }
 
+        /** Selama diary berkunci terbuka, isinya tidak tampak di daftar aplikasi terbaru dan tangkapan layar. */
+        @JavascriptInterface
+        public void rahasia(boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            });
+        }
+
         @JavascriptInterface
         public void copy(String text) {
             runOnUiThread(() -> {
